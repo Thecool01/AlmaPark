@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Parkings' %} | AlmaPark{% endblock %}
+{% block content %}
+<h1>{% trans 'Parkings' %}</h1>
+<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
+<form method="get" class="search">
+  <label class="sr-only" for="q">{% trans 'Search parking or district' %}</label>
+  <input id="q" name="q" value="{{ query }}" placeholder="{% trans 'Search parking or district' %}">
+  <button class="button">{% trans 'Search' %}</button>
+</form>
+{% if districts %}<section><h2>{% trans 'Districts' %}</h2><ul>{% for district in districts %}<li>{{ district.name }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="cards">
+  {% for parking in parkings %}
+  <article class="card">
+    <p class="eyebrow">{{ parking.district.name }}</p>
+    <h2>{{ parking.name }}</h2>
+    <p>{% trans 'Free spaces' %}: {{ parking.free }} / {{ parking.total }}</p>
+    <p>{{ parking.hourly_rate }} ₸ / {% trans 'hour' %}</p>
+    <a href="{% url 'parkings:detail' parking.pk %}">{% trans 'View details' %}</a>
+  </article>
+  {% empty %}<p>{% trans 'No parkings found. Run seed_demo to populate the local database.' %}</p>{% endfor %}
+</div>
+{% endblock %}

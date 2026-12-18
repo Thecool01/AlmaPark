@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">{% trans 'Almaty parking project' %}</p>
+    <h1>{% trans 'Find your next parking spot.' %}</h1>
+    <p class="lead">{% trans 'Browse demonstration parking locations in Almaty.' %}</p>
+    <a class="button" href="{% url 'parkings:list' %}">{% trans 'Explore parkings' %}</a>
+    {% if not user.is_authenticated %}<a class="secondary" href="{% url 'register' %}">{% trans 'Create account' %}</a>{% endif %}
+  </div>
+  <div class="prototype-art" aria-hidden="true">
+    <span>P</span>
+    <div class="spaces"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
+{% endblock %}

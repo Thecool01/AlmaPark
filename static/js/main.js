@@ -1,0 +1,1 @@
+/* Shared browser behavior belongs here. Map and polling are planned. */

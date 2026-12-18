@@ -1,0 +1,118 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AlmaPark 0.1\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Main navigation"
+msgstr "Негізгі навигация"
+
+msgid "Parkings"
+msgstr "Автотұрақтар"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Admin"
+msgstr "Әкімші панелі"
+
+msgid "Sign out"
+msgstr "Шығу"
+
+msgid "Sign in"
+msgstr "Кіру"
+
+msgid "Language"
+msgstr "Тіл"
+
+msgid "Apply"
+msgstr "Қолдану"
+
+msgid "Academic prototype"
+msgstr "Оқу прототипі"
+
+msgid "Almaty parking project"
+msgstr "Алматы автотұрақ жобасы"
+
+msgid "Find your next parking spot."
+msgstr "Көлік қоятын орынды табыңыз."
+
+msgid "Browse demonstration parking locations in Almaty."
+msgstr "Алматыдағы демонстрациялық автотұрақтарды қараңыз."
+
+msgid "Explore parkings"
+msgstr "Автотұрақтарды табу"
+
+msgid "Create account"
+msgstr "Тіркелу"
+
+msgid ""
+"Demo data only. Availability is not connected to real parking facilities."
+msgstr ""
+"Тек демонстрациялық деректер. Бос орындар нақты автотұрақтарға байланысты "
+"емес."
+
+msgid "Username"
+msgstr "Пайдаланушы аты"
+
+msgid "Role"
+msgstr "Рөл"
+
+msgid "Points"
+msgstr "Ұпайлар"
+
+msgid "Driver"
+msgstr "Жүргізуші"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Administrator"
+msgstr "Әкімші"
+
+msgid "Shopping centre"
+msgstr "Сауда орталығы"
+
+msgid "Business centre"
+msgstr "Бизнес орталығы"
+
+msgid "Street"
+msgstr "Көше"
+
+msgid "Other"
+msgstr "Басқа"
+
+msgid "Free"
+msgstr "Бос"
+
+msgid "Occupied"
+msgstr "Бос емес"
+
+msgid "Search parking or district"
+msgstr "Автотұрақты немесе ауданды іздеу"
+
+msgid "Search"
+msgstr "Іздеу"
+
+msgid "Districts"
+msgstr "Аудандар"
+
+msgid "Free spaces"
+msgstr "Бос орындар"
+
+msgid "hour"
+msgstr "сағат"
+
+msgid "View details"
+msgstr "Толығырақ"
+
+msgid "No parkings found. Run seed_demo to populate the local database."
+msgstr ""
+"Автотұрақтар табылмады. Жергілікті базаны толтыру үшін seed_demo іске "
+"қосыңыз."
+
+msgid "No spots available."
+msgstr "Тұрақ орындары жоқ."

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Sign in' %} | AlmaPark{% endblock %}
+{% block content %}
+<section class="form-panel"><h1>{% trans 'Sign in' %}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="button" type="submit">{% trans 'Sign in' %}</button></form>
+<p><a href="{% url 'register' %}">{% trans 'Create account' %}</a></p>
+</section>
+{% endblock %}

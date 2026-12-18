@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{{ parking.name }} | AlmaPark{% endblock %}
+{% block content %}
+<a href="{% url 'parkings:list' %}">← {% trans 'Parkings' %}</a>
+<h1>{{ parking.name }}</h1>
+<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
+<p>{{ parking.district.name }} · {{ parking.hourly_rate }} ₸ / {% trans 'hour' %} · {{ parking.opening_hours }}</p>
+<div class="spot-grid">{% for spot in parking.spots.all %}
+<div class="spot {% if spot.occupancy == 'FREE' %}free{% else %}busy{% endif %}"><strong>{{ spot.number }}</strong><span>{{ spot.get_occupancy_display }}</span></div>
+{% empty %}<p>{% trans 'No spots available.' %}</p>{% endfor %}</div>
+{% endblock %}

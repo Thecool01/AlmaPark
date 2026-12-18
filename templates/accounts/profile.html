@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Profile' %} | AlmaPark{% endblock %}
+{% block content %}
+<section class="form-panel">
+<h1>{% trans 'Profile' %}</h1>
+<dl><dt>{% trans 'Username' %}</dt><dd>{{ user.username }}</dd><dt>{% trans 'Role' %}</dt><dd>{% if user.is_superuser %}{% trans 'Administrator' %}{% else %}{{ user.get_role_display }}{% endif %}</dd><dt>{% trans 'Points' %}</dt><dd>{{ user.points }}</dd></dl>
+</section>
+{% endblock %}

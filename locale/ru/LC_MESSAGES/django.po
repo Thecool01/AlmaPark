@@ -1,0 +1,115 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AlmaPark 0.1\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Parkings"
+msgstr "Парковки"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Admin"
+msgstr "Админ-панель"
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Academic prototype"
+msgstr "Учебный прототип"
+
+msgid "Almaty parking project"
+msgstr "Проект парковок Алматы"
+
+msgid "Find your next parking spot."
+msgstr "Найдите парковочное место."
+
+msgid "Browse demonstration parking locations in Almaty."
+msgstr "Просмотрите демонстрационные парковки Алматы."
+
+msgid "Explore parkings"
+msgstr "Найти парковки"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid ""
+"Demo data only. Availability is not connected to real parking facilities."
+msgstr ""
+"Только демонстрационные данные. Занятость не связана с реальными парковками."
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Points"
+msgstr "Баллы"
+
+msgid "Driver"
+msgstr "Водитель"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Administrator"
+msgstr "Администратор"
+
+msgid "Shopping centre"
+msgstr "Торговый центр"
+
+msgid "Business centre"
+msgstr "Бизнес-центр"
+
+msgid "Street"
+msgstr "Улица"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Free"
+msgstr "Свободно"
+
+msgid "Occupied"
+msgstr "Занято"
+
+msgid "Search parking or district"
+msgstr "Поиск парковки или района"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Districts"
+msgstr "Районы"
+
+msgid "Free spaces"
+msgstr "Свободные места"
+
+msgid "hour"
+msgstr "час"
+
+msgid "View details"
+msgstr "Подробнее"
+
+msgid "No parkings found. Run seed_demo to populate the local database."
+msgstr "Парковок нет. Выполните seed_demo для заполнения локальной базы."
+
+msgid "No spots available."
+msgstr "Парковочные места отсутствуют."

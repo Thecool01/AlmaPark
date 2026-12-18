@@ -1,0 +1,41 @@
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AlmaPark{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <header class="header">
+    <nav class="container nav" aria-label="{% trans 'Main navigation' %}">
+      <a class="brand" href="{% url 'home' %}"><span class="logo">P</span> AlmaPark</a>
+      <div class="nav-links">
+        <a href="{% url 'parkings:list' %}">{% trans 'Parkings' %}</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}">{% trans 'Profile' %}</a>
+          {% if user.is_staff and user.role == 'ADMIN' %}<a href="{% url 'admin:index' %}">{% trans 'Admin' %}</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">{% trans 'Sign out' %}</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">{% trans 'Sign in' %}</a>
+        {% endif %}
+        <form action="{% url 'set_language' %}" method="post" class="language-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% get_available_languages as LANGUAGES %}
+          <label class="sr-only" for="language">{% trans 'Language' %}</label>
+          <select name="language" id="language">
+            {% for code, name in LANGUAGES %}<option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+          <button class="link-button" type="submit">{% trans 'Apply' %}</button>
+        </form>
+      </div>
+    </nav>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <footer class="container footer">AlmaPark · {% trans 'Academic prototype' %} · v0.1</footer>
+  <script src="{% static 'js/main.js' %}" defer></script>
+</body>
+</html>
