@@ -1,4 +1,6 @@
-# Deployment: PythonAnywhere (free account)
+# Deployment
+
+## PythonAnywhere (free account)
 
 Result: `https://<username>.pythonanywhere.com`. SQLite database, no paid features.
 
@@ -94,3 +96,44 @@ Then press **Reload** on the Web tab. If the seed changed: `python manage.py see
 - Other errors: the **Error log** link on the Web tab.
 
 Keep a tested laptop demo as a fallback (`python manage.py runserver` + `python manage.py simulate`).
+
+---
+
+## Render Web Service + PostgreSQL 17
+
+Use the existing Web Service rather than creating a second app. Select PostgreSQL 17
+when creating a new Render Postgres database in the same region as the Web Service.
+An existing database does not need to be replaced unless version 17 is required.
+Deleting a database destroys its contents; back up any data worth keeping first.
+
+In the Web Service settings, select the deployment-ready branch (currently
+`deploy/render-main`; use `main` after the deployment changes are merged).
+Keep Root Directory empty, Resource Type Web Service, Runtime Python.
+
+- Build Command: `bash build.sh`
+- Start Command: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1`
+- Health Check Path: `/health/`
+- Python version: 3.12 (from `.python-version`; avoid conflicting overrides).
+
+Set these variables in the Render Web Service environment, not in Git:
+
+| Key | Value |
+| --- | --- |
+| DATABASE_URL | Internal Database URL from the new Render Postgres instance |
+| DJANGO_DEBUG | 0 |
+| DJANGO_SECRET_KEY | A unique strong secret (keep the existing one when updating) |
+| ALMAPARK_DEMO_PASSWORD | A strong private password for the seeded demo accounts |
+| ALMAPARK_SEED_DEMO | 1 for the first deployment to an empty database |
+| ALMAPARK_LIVE_SIMULATION_SECONDS | 15 for request-driven simulated occupancy; 0 to disable |
+
+Render's external hostname is added to Django's allowed hosts and trusted CSRF
+origins automatically. For a custom domain, set the corresponding environment
+variables as well.
+
+The build script installs dependencies, collects static files, applies migrations,
+and optionally seeds only when there are no parkings. It never resets an existing
+database. Set `ALMAPARK_SEED_DEMO=0` after the initial deployment succeeds.
+If switching database and branch together, pause Auto-Deploy until both settings
+are ready, then deploy the latest commit and verify the health endpoint, the map,
+login, and a reservation. Do not expose database URLs or demo passwords publicly.
+Local development continues to use SQLite when DATABASE_URL is unset.

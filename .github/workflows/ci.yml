@@ -19,3 +19,40 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test
+
+  postgres17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: almapark
+          POSTGRES_USER: almapark
+          POSTGRES_PASSWORD: almapark_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U almapark -d almapark"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://almapark:almapark_ci_only@127.0.0.1:5432/almapark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python scripts/compile_translations.py
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - name: Render build against PostgreSQL 17
+        env:
+          DJANGO_DEBUG: '0'
+          DJANGO_SECRET_KEY: ci-only-not-a-production-secret-5u0b9da6e6482d
+          ALMAPARK_DEMO_PASSWORD: ci-only-demo-pass-9458
+          ALMAPARK_SEED_DEMO: '1'
+        run: bash build.sh

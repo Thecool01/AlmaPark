@@ -35,6 +35,7 @@ class CoreTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
 
     def test_custom_404(self):
         self.assertEqual(self.client.get("/no-such-page/").status_code, 404)
