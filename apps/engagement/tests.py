@@ -14,6 +14,43 @@ class EngagementTests(TestCase):
                                               latitude=43.25, longitude=76.94)
         self.driver = User.objects.create_user("driver", password="Local!Test8274")
 
+    def test_language_switch_translates_saved_notifications_without_rewriting(self):
+        from django.utils.translation import gettext, override
+        from .notifications import AVAILABLE, CLOSED, HELD, NEAREST, WELCOME
+
+        self.client.force_login(self.driver)
+        values = {"name": "KBTU", "number": "A-3", "time": "01:43"}
+
+        def messages(lang):
+            with override(lang):
+                return [gettext(HELD) % values, gettext(WELCOME), gettext(AVAILABLE) % values,
+                        gettext(CLOSED) % values + " " + gettext(NEAREST) % {"number": "49"}]
+
+        originals = messages("en") + messages("ru") + messages("kk") + ["Custom note"]
+        for message in originals:
+            Notification.objects.create(user=self.driver, message=message)
+        for lang in ("ru", "kk", "en"):
+            self.client.post(reverse("set_language"), {"language": lang, "next": "/"})
+            response = self.client.get(reverse("engagement:notifications"))
+            for message in messages(lang):
+                self.assertContains(response, message, count=3)
+            self.assertContains(response, "Custom note")
+        self.assertEqual(list(self.driver.notifications.order_by("pk").values_list("message", flat=True)), originals)
+
+    def test_review_stars_on_page_and_map(self):
+        self.client.force_login(self.driver)
+        url = self.parking.get_absolute_url()
+        for params in ({}, {"panel": 1}):
+            response = self.client.get(url, params)
+            self.assertContains(response, 'type="radio"', count=5)
+            self.assertNotContains(response, '<select name="rating"')
+            self.assertIsNone(response.context["review_form"]["rating"].value())
+        self.client.post(reverse("engagement:review", args=[self.parking.pk]),
+                         {"rating": 4, "comment": "Easy access"})
+        response = self.client.get(url, {"panel": 1})
+        self.assertEqual(response.context["review_form"]["rating"].value(), 4)
+        self.assertEqual(response.context["review_form"]["comment"].value(), "Easy access")
+
     def test_review_once_per_parking(self):
         self.client.force_login(self.driver)
         url = reverse("engagement:review", args=[self.parking.pk])

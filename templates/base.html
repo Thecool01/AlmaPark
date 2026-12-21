@@ -7,21 +7,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}AlmaPark{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  <link rel="stylesheet" href="{% static 'css/typography.css' %}">
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/motion.css' %}">
 </head>
 <body>
+  {% block header %}
   <header class="header">
     <nav class="container nav" aria-label="{% trans 'Main navigation' %}">
       <a class="brand" href="{% url 'home' %}"><span class="logo">P</span> AlmaPark</a>
       <div class="nav-links">
         <a href="{% url 'home' %}">{% trans 'Map' %}</a>
-        <a href="{% url 'parkings:list' %}">{% trans 'Search' %}</a>
+        <a href="{% if user.is_driver %}{% url 'home' %}?section=search{% else %}{% url 'parkings:list' %}{% endif %}">{% trans 'Search' %}</a>
         {% if user.is_authenticated %}
           {% if user.is_operator or user.is_admin_role %}<a href="{% url 'analytics:dashboard' %}">{% trans 'Analytics' %}</a>{% endif %}
-          {% if user.is_driver %}<a href="{% url 'reservations:list' %}">{% trans 'My reservations' %}</a>{% endif %}
+          {% if user.is_driver %}<a href="{% url 'home' %}?section=bookings">{% trans 'My reservations' %}</a>{% endif %}
           {% if user.is_operator or user.is_admin_role %}<a href="{% url 'operator:dashboard' %}">{% trans 'Operator cabinet' %}</a>{% endif %}
           {% if user.is_admin_role %}<a href="{% url 'admin:index' %}">{% trans 'Admin' %}</a>{% endif %}
-          <a href="{% url 'engagement:notifications' %}" aria-label="{% trans 'Notifications' %}">🔔{% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}</a>
+          <a href="{% if user.is_driver %}{% url 'home' %}?section=notifications{% else %}{% url 'engagement:notifications' %}{% endif %}" aria-label="{% trans 'Notifications' %}">🔔{% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}</a>
           <a href="{% url 'profile' %}">{{ user.username }} · {{ user.points }}★</a>
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">{% trans 'Sign out' %}</button></form>
         {% else %}
@@ -39,11 +43,12 @@
       </div>
     </nav>
   </header>
+  {% endblock %}
   <main class="{% block main_class %}container{% endblock %}">
     {% if messages %}<ul class="messages">{% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="container footer">AlmaPark · {% trans 'Real Almaty locations, simulated occupancy for the demo' %} · v1.0</footer>
+  {% block footer %}<footer class="container footer">AlmaPark · {% trans 'Real Almaty locations, simulated occupancy for the demo' %} · v1.0</footer>{% endblock %}
   <script src="{% static 'js/main.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

@@ -1,11 +1,19 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 {% block title %}{% trans 'Favourites' %} | AlmaPark{% endblock %}
 {% block content %}
+<section data-content="favorites">
 <h1>{% trans 'Favourites' %}</h1>
-<div class="cards">
+<div class="account-items">
 {% for p in parkings %}
-  <article class="card"><h2>{{ p.name }}</h2><p><strong>{{ p.free }} / {{ p.total }}</strong> {% trans 'free' %}</p><a href="{{ p.get_absolute_url }}">{% trans 'View details' %}</a></article>
-{% empty %}<p>{% trans 'No favourites yet. Press the heart on a parking page.' %}</p>{% endfor %}
+  <a class="account-item saved" href="{{ p.get_absolute_url }}" data-lat="{{ p.latitude|unlocalize }}" data-lng="{{ p.longitude|unlocalize }}" data-parking="{{ p.pk }}">
+    <strong>{{ p.name }}</strong>
+    <small>{{ p.address }}</small>
+    <div class="booking-meta"><b data-free>{{ p.free }} / {{ p.total }} {% trans 'free' %}</b>
+      <span>{% if p.price_per_hour %}{{ p.price_per_hour|floatformat:0 }} {% trans '₸/h' %}{% else %}{% trans 'Free of charge' %}{% endif %}</span>
+    </div>
+  </a>
+{% empty %}<p class="notice">{% trans 'No favourites yet. Press the heart on a parking page.' %}</p>{% endfor %}
 </div>
+</section>
 {% endblock %}

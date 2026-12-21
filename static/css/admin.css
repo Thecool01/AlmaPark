@@ -1,0 +1,90 @@
+html:root {
+  --ap-blue:#215df1; --ap-bg:#f3f6fc; --ap-edge:#dfe7f6;
+  --body-fg:#142440; --body-quiet-color:#526482; --body-loud-color:#10213e;
+  --primary:#215df1; --secondary:#194bc5; --accent:#fff;
+  --header-bg:var(--body-bg); --header-color:var(--body-fg); --header-branding-color:var(--body-fg);
+  --header-link-color:var(--link-fg); --link-fg:#1954d8; --link-hover-color:#123ca1;
+  --breadcrumbs-bg:var(--ap-bg); --breadcrumbs-fg:var(--body-quiet-color); --breadcrumbs-link-fg:var(--link-fg);
+  --button-bg:var(--ap-blue); --button-hover-bg:#174ac7; --default-button-bg:var(--ap-blue);
+  --default-button-hover-bg:#174ac7; --selected-row:#e6efff; --selected-bg:#e6efff;
+  --darkened-bg:var(--ap-bg); --hairline-color:var(--ap-edge); --border-color:var(--ap-edge);
+  --object-tools-bg:var(--ap-blue); --object-tools-hover-bg:#174ac7;
+}
+html[data-theme="dark"] {
+  --ap-bg:#10192a; --ap-edge:#344563; --body-bg:#19263c; --body-fg:#eaf1ff;
+  --body-loud-color:white; --body-quiet-color:#bccbe3; --link-fg:#97baff;
+  --link-hover-color:white; --selected-row:#274472; --selected-bg:#274472;
+}
+@media (prefers-color-scheme:dark) {
+  html[data-theme="auto"] {
+    --ap-bg:#10192a; --ap-edge:#344563; --body-bg:#19263c; --body-fg:#eaf1ff;
+    --body-loud-color:white; --body-quiet-color:#bccbe3; --link-fg:#97baff;
+    --link-hover-color:white; --selected-row:#274472; --selected-bg:#274472;
+  }
+}
+body:not(.popup) { background:var(--ap-bg) }
+#header { border-bottom:1px solid var(--ap-edge); gap:14px; flex-wrap:wrap; padding:16px 3vw }
+#header #branding { width:auto; margin:0 }
+#header #site-name a { color:var(--body-fg); display:flex; align-items:center; gap:10px; font-size:23px; font-weight:800; letter-spacing:-1px }
+#site-name b,.ap-lang button[aria-current] { background:var(--ap-blue); color:white }
+#site-name b { display:grid; place-items:center; width:38px; height:38px; border-radius:12px }
+#user-tools,#logout-form button { font-size:13px; text-transform:none; letter-spacing:0; line-height:2 }
+#user-tools a,#logout-form button { border:none; color:var(--link-fg); font-weight:600 }
+.ap-lang { display:flex; margin-inline-start:auto; padding:4px; background:var(--ap-bg); border-radius:11px }
+.ap-lang button { cursor:pointer; border:none; background:none; padding:8px; color:inherit; border-radius:8px; font-weight:650 }
+#content h1 { color:var(--body-loud-color); font-size:clamp(24px,3vw,34px); letter-spacing:-.04em; font-weight:750 }
+#content .module,#content-related,#changelist-filter,.submit-row,body.login #container {
+  background:var(--body-bg); border:1px solid var(--ap-edge); border-radius:16px;
+  box-shadow:0 4px 16px #16366205;
+}
+#content .module caption,#content .module h2,#changelist-filter h2 {
+  background:var(--body-bg); color:var(--body-fg); border-radius:16px 16px 0 0;
+  font-size:16px; font-weight:700; letter-spacing:0; text-transform:none; padding:16px;
+}
+#content .module caption a { color:var(--body-fg) }
+#content .module tr:last-child > * { border-bottom:0 }
+#content .module table { border-spacing:0 }
+#content-related #recent-actions-module { border:none; padding-bottom:12px }
+#content-related #recent-actions-module h2 { background:none; color:var(--body-fg) }
+#content input:not([type=checkbox],[type=radio]),#content select,#content textarea,.object-tools a { border-radius:9px }
+#content .submit-row input,.object-tools a { font-weight:600; text-transform:none; letter-spacing:0 }
+#changelist #toolbar { border-radius:16px 16px 0 0; background:var(--body-bg) }
+#changelist .paginator { border-radius:0 0 16px 16px }
+#nav-sidebar { padding-top:12px }
+#nav-sidebar .module caption { background:var(--ap-bg); color:var(--body-fg) }
+#nav-sidebar .module caption a { color:inherit }
+body.dashboard #content.colMS { width:100%; box-sizing:border-box; max-width:1440px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:20px; padding:30px 3vw }
+.dashboard #content.colMS > :is(h1,.ap-metrics) { grid-column:1/-1; margin:0 }
+.dashboard #content.colMS #content-related { float:none; margin:0; width:auto; align-self:start }
+.dashboard #content.colMS #content-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start }
+.dashboard #content-main .module { margin:0; padding:4px 10px 10px }
+.dashboard #content-main :is(td,th) { padding:13px 8px; font-size:14px }
+.dashboard #content-main tr { background:transparent }
+.dashboard #content-main tr:hover { background:var(--ap-bg) }
+.dashboard #content-main th a { font-weight:550 }
+.ap-metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
+.ap-metrics a { display:flex; align-items:center; gap:14px; padding:20px; background:var(--body-bg); border:1px solid var(--ap-edge); border-radius:17px; color:var(--body-fg); font-weight:550; transition:border-color .18s }
+.ap-metrics a:hover { border-color:var(--ap-blue) }
+.ap-metrics strong { display:block; font-size:32px; margin-top:6px; letter-spacing:-1px }
+.ap-metrics svg { width:26px; height:26px; padding:11px; border-radius:15px; background:#e6efff; stroke:#215df1; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.ap-parking svg { background:#ddfaee; stroke:#00985e }
+.ap-calendar svg { background:#f0e8ff; stroke:#8442ed }
+.ap-reviews svg { background:#fff1d9; stroke:#c37300 }
+@media(max-width:1260px) {
+  .dashboard #content.colMS #content-main { grid-template-columns:1fr }
+  .ap-metrics { grid-template-columns:repeat(2,1fr) }
+}
+@media(max-width:800px) {
+  body.dashboard #content.colMS { grid-template-columns:100%; padding:18px 12px }
+  .ap-metrics { gap:10px }
+  .ap-metrics a { flex-direction:column; align-items:start; padding:12px; gap:8px; font-size:13px }
+  .ap-metrics strong { font-size:25px }
+  .ap-metrics svg { width:20px; height:20px; padding:7px }
+  body #header { flex-direction:row; justify-content:space-between }
+  .dashboard #content-main tr { display:grid; grid-template-columns:1fr 1fr }
+  .dashboard #content-main tr th { grid-column:1/-1; width:auto; border:none; padding-bottom:0 }
+  #header #user-tools { width:100%; margin:0 }
+  #content fieldset.module .form-row { padding:12px }
+  #content .related-widget-wrapper select { max-width:100% }
+  #header #site-name a { font-size:19px }
+}

@@ -46,3 +46,23 @@ def forecast(parking):
         "busiest_hour": busiest_hour,
         "busiest_value": profile[busiest_hour],
     }
+
+
+def recent_load(parkings):
+    """Capacity-weighted unavailable share for the last 24 complete local hours."""
+    end = timezone.localtime().replace(minute=0, second=0, microsecond=0)
+    start = end - timedelta(hours=24)
+    rows = OccupancySnapshot.objects.filter(
+        parking_id__in=[p.pk for p in parkings], timestamp__gte=start, timestamp__lt=end,
+        total_spots__gt=0,
+    ).values_list("timestamp", "free_spots", "total_spots")
+    available, capacity = [0] * 24, [0] * 24
+    for timestamp, free, total in rows:
+        hour = (timestamp - start) // timedelta(hours=1)
+        available[hour] += free
+        capacity[hour] += total
+    return {
+        "labels": [(start + timedelta(hours=i)).strftime("%H:%M") for i in range(24)],
+        "values": [round(100 * (n - free) / n) if n else None for free, n in zip(available, capacity)],
+        "has_data": any(capacity),
+    }

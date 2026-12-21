@@ -764,3 +764,94 @@ msgstr "не көріп тұрсыз?"
 
 msgid "₸/h"
 msgstr "₸/сағ"
+
+msgid "Almaty"
+msgstr "Алматы"
+
+msgid "Demo prices, capacity and occupancy"
+msgstr "Баға, сыйымдылық және толу деректері модельденген"
+
+msgid "Filters"
+msgstr "Сүзгілер"
+
+msgid "Available"
+msgstr "Қолжетімді"
+
+msgid "All parkings"
+msgstr "Барлық тұрақтар"
+
+msgid "Bookings"
+msgstr "Броньдар"
+
+msgid "Toggle panel"
+msgstr "Панельді ашу немесе жабу"
+
+msgid "Back to list"
+msgstr "Тізімге оралу"
+
+msgid "Overview"
+msgstr "Шолу"
+
+msgid "Forecast"
+msgstr "Болжам"
+
+msgid "Update failed"
+msgstr "Деректер жаңартылмады"
+
+msgid "Updated"
+msgstr "Жаңартылды"
+
+msgid "Free spots"
+msgstr "Бос орындар"
+
+msgid "Demo data"
+msgstr "Демо деректер"
+
+msgid "Welcome to AlmaPark! Add parkings to favourites to be notified when spots become free."
+msgstr "AlmaPark-қа қош келдіңіз! Бос орындар туралы хабар алу үшін тұрақтарды таңдаулыларға қосыңыз."
+
+msgid "Apply"
+msgstr "Қолдану"
+
+msgid "Language"
+msgstr "Тіл"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "Parking overview"
+msgstr "Тұрақтарға шолу"
+
+msgid "History"
+msgstr "Тарих"
+
+msgid "City map"
+msgstr "Қала картасы"
+
+msgid "Load over 24 hours"
+msgstr "Соңғы 24 сағаттағы жүктеме"
+
+msgid "Rate"
+msgstr "Тариф"
+
+msgid "Actions"
+msgstr "Әрекеттер"
+
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+msgid "Reservations"
+msgstr "Брондаулар"
+
+msgid "Administrator dashboard"
+msgstr "Әкімші панелі"
+
+msgid "Accounts"
+msgstr "Тіркелгілер"
+
+msgid "Engagement"
+msgstr "Кері байланыс"
+
+msgctxt "map navigation"
+msgid "Admin"
+msgstr "Әкімші"

@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/typography.css' %}">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><b>P</b> AlmaPark</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block usertools %}
+<form class="ap-lang" action="{% url 'set_language' %}" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% get_current_language as current %}
+  {% get_available_languages as languages %}
+  {% for code,name in languages %}
+  <button name="language" value="{{ code }}" title="{{ name }}"{% if code == current %} aria-current="true"{% endif %}>{% if code == 'kk' %}KZ{% else %}{{ code|upper }}{% endif %}</button>
+  {% endfor %}
+</form>
+{{ block.super }}
+{% endblock %}

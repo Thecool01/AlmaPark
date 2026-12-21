@@ -1,0 +1,127 @@
+body:has(.profile-grid, [data-content], .filters.card) { --accent:#215df1; --ink:#111c34; --bg:#f4f7fc; --line:#e0e7f0 }
+body:has(.profile-grid, [data-content], .filters.card) .header .nav-links { font-size:14px; font-weight:600 }
+body:has(.profile-grid, [data-content], .filters.card) .header .nav-links a:hover { text-decoration:underline }
+main.container:has(.profile-grid, [data-content], .filters.card) h1 { font-size:clamp(28px,4vw,38px) }
+.profile-grid { grid-template-columns:1.15fr 1fr; align-items:start }
+.profile-grid .card { padding:clamp(18px,3vw,32px); box-shadow:0 6px 22px #17365a08 }
+.profile-grid h2 { margin-top:0 }
+.profile-grid dl { display:grid; grid-template-columns:1fr 1fr; margin:0 0 24px; gap:0 }
+.profile-grid dt,.profile-grid dd { margin:0; border-bottom:1px solid var(--line); padding:12px 0 }
+.profile-grid dd { text-align:right; overflow-wrap:anywhere }
+.profile-grid li { margin-bottom:10px }
+.profile-grid a { text-decoration:none }
+.profile-grid a:hover { text-decoration:underline }
+.profile-grid .stack p { margin:0 0 6px }
+.profile-grid .stack label { display:block; font-size:14px; font-weight:600; margin-bottom:6px }
+.profile-grid input,.profile-grid select { width:100%; border-color:#cad4e2; border-radius:10px }
+.profile-grid .stack { grid-template-columns:minmax(0,1fr) }
+.account-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px }
+.account-item { border:1px solid var(--line); border-radius:16px; padding:16px; background:white; overflow-wrap:anywhere }
+.account-item a,.saved strong { font-size:16px; line-height:1.3; font-weight:700; color:var(--ink); text-decoration:none }
+.saved { display:grid; gap:7px; text-decoration:none }
+.saved:hover,.account-item a:hover { color:var(--accent); border-color:#96baff }
+.saved strong::before { content:"♥"; color:var(--accent); margin-right:8px }
+.saved small { color:var(--muted); font-size:13px }
+.saved b { color:#116a42 }
+.booking-meta,.booking-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.booking-meta { font-size:13px; color:var(--muted); margin:0 0 12px }
+.booking-meta span { font-weight:650; background:#edf3ff; color:#184fc6; padding:4px 9px; border-radius:8px }
+.saved .booking-meta { margin:6px 0 0 }
+.current-booking { border-color:#a4c0ff; background:linear-gradient(#f1f6ff,white) }
+.current-booking strong { color:#116a42 }
+.booking-actions form { flex:auto }
+.booking-actions button { width:100%; padding:10px }
+.booking-actions .danger { background:#fff0ed; color:#ac2817 }
+[data-content] .list { padding:0; list-style:none }
+[data-content] li { padding:16px 12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+[data-content] .unread { background:#f2f6ff; border-radius:12px }
+[data-content] small { display:block; margin-top:5px }
+@media(max-width:760px) { .profile-grid { grid-template-columns:1fr } }
+
+/* Fixed control slots keep navigation stable across EN, RU and KK. */
+.profile-header {
+  display:grid; grid-template-columns:auto minmax(400px,610px) auto auto;
+  align-items:center; justify-content:space-between; gap:16px;
+  background:white; padding:14px 3vw; border-bottom:1px solid var(--line);
+}
+.profile-header svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.profile-header .language-form { gap:2px; flex-wrap:nowrap; padding:3px; border-radius:12px; background:#f1f5fb; justify-self:end }
+.profile-header .lang { border:0; width:40px; height:36px; font-size:13px; font-weight:650; background:transparent; color:#455779; border-radius:9px }
+.profile-header .lang.active { background:var(--accent); color:white }
+.profile-controls { display:flex; gap:6px; justify-self:end }
+.profile-controls a,.profile-controls button {
+  display:grid; place-items:center; position:relative; width:42px; height:42px;
+  background:#f1f5fb; color:#254876; border:none; border-radius:12px; cursor:pointer;
+}
+.profile-controls .badge { position:absolute; top:-4px; right:-4px; font-size:10px; padding:1px 5px }
+.profile-controls button { color:#b62831; background:#fff1f2 }
+.profile-nav { grid-area:1 / 2; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px }
+.profile-nav a {
+  display:flex; align-items:center; justify-content:center; gap:6px; border-radius:12px;
+  height:48px; font-size:13px; font-weight:600; color:#354762; text-decoration:none;
+}
+.profile-nav a:hover,.profile-controls a:hover,.profile-nav [aria-current] { color:#154fd8; background:#eaf1ff }
+.profile-controls button:hover { background:#ffdde0 }
+.profile-grid ul { list-style:none; padding:0 }
+.profile-grid li a { display:block; padding:12px 14px; border-radius:12px; background:#f4f7fc; color:var(--ink); font-weight:600 }
+.profile-grid li a:hover { background:#eaf1ff; color:#174eca; text-decoration:none }
+@media(max-width:1100px) {
+  .profile-header { grid-template-columns:1fr auto auto; gap:10px }
+  .profile-nav { grid-area:2 / 1 / 3 / -1 }
+}
+@media(max-width:760px) {
+  .profile-header { grid-template-columns:1fr auto; padding:12px 16px }
+  .profile-header .brand { font-size:18px }
+  .profile-header .logo { padding:2px 9px }
+  .profile-header .lang { width:36px }
+  .profile-controls { grid-column:1 / -1; width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+  .profile-controls a,.profile-controls button { width:100% }
+  .profile-nav {
+    position:fixed; inset:auto 0 0; z-index:10; padding:3px 4px calc(3px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid var(--line); background:white;
+  }
+  .profile-nav a { height:58px; gap:4px; flex-direction:column; font-size:clamp(10px,2.9vw,12px) }
+  body:has(.profile-header) { padding-bottom:calc(68px + env(safe-area-inset-bottom,0px)) }
+  .profile-header + main { padding-top:4px }
+  .profile-grid .card { min-width:0 }
+}
+/* Shared desktop and mobile map filters. */
+#map-filters details summary {
+  display:flex; align-items:center; justify-content:space-between; color:#2055c7;
+  font-weight:650; padding:12px; background:#eff5ff; border-radius:12px; margin-top:10px;
+}
+#map-filters summary::-webkit-details-marker { display:none }
+#map-filters summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin:0 6px 4px }
+#map-filters details[open] summary::after { transform:rotate(225deg); margin-top:6px }
+#map-filters details label { margin:14px 0; font-size:13px; color:#334566 }
+#map-filters details select,#map-filters details input[type=number],.profile-grid select {
+  display:block; margin-top:6px; border:1px solid #dbe4f2; background-color:#f6f9fe;
+  color:#14223e; border-radius:12px; min-height:46px; padding:10px 12px; font-weight:500;
+}
+#map-filters details select,.profile-grid select {
+  appearance:none; padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23215df1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-size:16px; background-position:right 14px center;
+}
+#map-filters details :is(select,input):focus-visible { outline:3px solid #cddfff; border-color:var(--accent) }
+#map-filters details .access-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; cursor:pointer }
+.access-toggle input {
+  appearance:none; flex:0 0 46px; height:26px; border:none; border-radius:20px; padding:3px;
+  background:#aab9ce; cursor:pointer; margin:0;
+}
+.access-toggle input::before { content:""; display:block; background:white; width:20px; height:20px; border-radius:50%; box-shadow:0 1px 3px #15274740 }
+.access-toggle input:checked { background:var(--accent) }
+.access-toggle input:checked::before { transform:translateX(20px) }
+.filter-actions { display:grid; grid-template-columns:1.25fr 1fr; gap:10px; margin:18px 0 }
+.filter-actions button { min-height:46px; border-radius:12px; font-weight:650; padding:8px }
+.filter-actions .link-button { background:#eaf1ff; color:#174ebf }
+@supports (appearance:base-select) {
+  #map-filters details select, #map-filters details select::picker(select) { appearance:base-select }
+  #map-filters details select::picker-icon { display:none }
+  #map-filters details select::picker(select) {
+    border:1px solid #dbe4f2; padding:5px; margin-block:4px; border-radius:14px;
+    background:white; box-shadow:0 8px 24px #14254122;
+  }
+  #map-filters option { padding:10px; border-radius:9px; color:#25334b; min-height:40px }
+  #map-filters option:hover,#map-filters option:checked { background:#edf4ff; color:#194ecb }
+}

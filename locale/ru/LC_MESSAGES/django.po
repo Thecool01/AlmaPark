@@ -765,3 +765,94 @@ msgstr "что вы видите?"
 
 msgid "₸/h"
 msgstr "₸/ч"
+
+msgid "Almaty"
+msgstr "Алматы"
+
+msgid "Demo prices, capacity and occupancy"
+msgstr "Цены, вместимость и занятость симулируются"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgid "Available"
+msgstr "Доступно"
+
+msgid "All parkings"
+msgstr "Все парковки"
+
+msgid "Bookings"
+msgstr "Брони"
+
+msgid "Toggle panel"
+msgstr "Свернуть или открыть панель"
+
+msgid "Back to list"
+msgstr "К списку"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Forecast"
+msgstr "Прогноз"
+
+msgid "Update failed"
+msgstr "Не удалось обновить данные"
+
+msgid "Updated"
+msgstr "Обновлено"
+
+msgid "Free spots"
+msgstr "Свободные места"
+
+msgid "Demo data"
+msgstr "Демо-данные"
+
+msgid "Welcome to AlmaPark! Add parkings to favourites to be notified when spots become free."
+msgstr "Добро пожаловать в AlmaPark! Добавьте парковки в избранное, чтобы узнать, когда освободятся места."
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "Parking overview"
+msgstr "Обзор парковок"
+
+msgid "History"
+msgstr "История"
+
+msgid "City map"
+msgstr "Карта города"
+
+msgid "Load over 24 hours"
+msgstr "Загруженность за сутки"
+
+msgid "Rate"
+msgstr "Тариф"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Reservations"
+msgstr "Бронирования"
+
+msgid "Administrator dashboard"
+msgstr "Панель администратора"
+
+msgid "Accounts"
+msgstr "Учётные записи"
+
+msgid "Engagement"
+msgstr "Обратная связь"
+
+msgctxt "map navigation"
+msgid "Admin"
+msgstr "Админ"

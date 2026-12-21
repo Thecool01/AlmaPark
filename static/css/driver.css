@@ -1,0 +1,86 @@
+.driver {
+  --accent:#215df1; --ink:#111c34; --line:#e4e9f1;
+  height:100dvh; padding:0; background:white; color:var(--ink);
+  display:flex; position:relative; font:14px/1.45 var(--alma-font);
+}
+.driver [hidden] { display:none!important }
+.driver a { text-decoration:none }
+.driver .messages { position:absolute; z-index:1200; right:10px; top:52px; max-width:40% }
+.driver svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.rail { width:78px; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:14px; overflow:auto; border-right:1px solid var(--line) }
+.rail a { display:grid; gap:6px; justify-items:center; color:var(--ink); width:100%; padding:12px 1px; font-size:12px; font-weight:600; overflow-wrap:anywhere }
+.rail .mark { background:var(--accent); color:white; font:bold 26px/40px var(--alma-font); width:40px; padding:0; border-radius:13px; margin-bottom:18px }
+.rail a:not(.mark):hover,.rail a[aria-current] { background:#edf4ff; color:var(--accent); box-shadow:inset 3px 0 var(--accent) }
+.tools { position:absolute; z-index:1050; right:18px; top:16px; display:flex; gap:10px; align-items:flex-start; font-weight:600 }
+.tools>* { background:white; color:var(--ink); border-radius:12px; padding:8px 12px; box-shadow:0 2px 12px #18376026; min-height:40px; display:flex; align-items:center }
+.tools details { display:block }
+.tools summary,.driver summary { cursor:pointer }
+.tools form { gap:4px }
+.tools details form { margin-top:12px }
+/* Prevent Leaflet from setting inline positioning that overrides mobile layout. */
+.driver .map { position:relative; flex:1; min-width:0; min-height:0; border:0; border-radius:0; background:#edf1f6 }
+.driver .price-pin { border-radius:18px; color:var(--ink); background:white; box-shadow:0 3px 12px #14284640; font-size:13px; padding:8px 11px; gap:3px }
+.driver .price-pin .free { padding:0; background:none }
+.driver .price-pin::before { content:""; width:8px; height:8px; border-radius:50%; background:#17ae54; margin-right:3px }
+.driver .price-pin.yellow::before { background:#f6ac15 }
+.driver .price-pin.red::before { background:#dc3131 }
+.driver .price::after { content:" ·" }
+.driver .chosen .price-pin,.driver .price-pin:hover { background:var(--accent); color:white; outline:2px solid white }
+.driver .chosen .free,.driver .price-pin:hover .free { color:white }
+.driver .leaflet-bar { border:0; box-shadow:0 3px 14px #10295030; margin:20px; border-radius:14px; overflow:hidden }
+.driver .leaflet-bar a { width:42px; height:42px; line-height:42px }
+#drawer { width:clamp(322px,calc(30vw - 78px),380px); display:flex; flex-direction:column; box-shadow:3px 0 12px #17243714; z-index:2 }
+.wordmark { display:flex; align-items:center; justify-content:space-between; font-size:27px; letter-spacing:-1px; font-weight:800; padding:16px 18px }
+.wordmark small,#count { background:#ecf3ff; color:#184fc6; font-size:12px; letter-spacing:0; padding:5px 9px; border-radius:9px; font-weight:600 }
+#browse,#selected { overflow:auto; flex:1; padding:0 16px 20px; scrollbar-width:thin; scrollbar-color:#d6dfea transparent }
+#drawer footer { color:#53637d; font-size:12px; border-top:1px solid var(--line); padding:10px 18px }
+#collapse { align-self:center; position:relative; z-index:1000; width:28px; margin-right:-28px; font-size:26px; background:white; border:0; border-radius:0 10px 10px 0; cursor:pointer; box-shadow:2px 1px 6px #17243726 }
+#map-filters input[type=search] { width:100%; padding:14px; background:#f4f6f9; border:1px solid var(--line); border-radius:13px }
+#map-filters details { padding:12px 0; color:var(--accent); font-weight:600; border-bottom:1px solid var(--line) }
+#map-filters details label { display:block; margin:10px 0; color:var(--ink) }
+#map-filters select,#map-filters input[type=number] { width:100%; font-weight:400; border-color:#ccd5de }
+.quick,.tabs { display:flex; gap:6px; flex-wrap:wrap }
+.quick label,.tabs button { background:#f4f6fa; border-radius:10px; padding:8px 10px; cursor:pointer; font-size:13px; font-weight:600; border:none }
+.quick input { position:absolute; opacity:0; width:1px }
+.quick label:focus-within { outline:2px solid var(--accent) }
+.quick label:has(:checked),.tabs [aria-pressed=true] { background:#e4eeff; color:#144ecd }
+.quick label:has(:checked)::before { content:"✓ " }
+.result { display:flex; gap:12px; align-items:center; border:1px solid var(--line); padding:11px; margin:11px 0; border-radius:16px; color:var(--ink); overflow-wrap:anywhere }
+.result:hover { border-color:#93b7ff; background:#f8fbff }
+.thumbnail { flex:0 0 76px; height:80px; display:grid; place-items:center; text-align:center; position:relative; border-radius:12px; background:linear-gradient(140deg,#edf6ff,#dce7fa); color:#325588; font-weight:650; font-size:12px; overflow:hidden }
+.thumbnail img { position:absolute; width:100%; height:100%; object-fit:cover }
+.result strong { display:block; font-size:16px; line-height:1.25 }
+.result small { display:block; font-size:13px; color:#576883; margin:5px 0 }
+.available,#free-count { color:#087940 }
+.low { color:#915200 }
+.full { color:#ba263a }
+#selected h1 { font-size:26px; margin:18px 0 10px }
+#selected .title-row { display:block }
+#selected .actions { margin-bottom:16px }
+#selected .detail-grid { display:block }
+#selected .card { padding:10px 0; border:0; border-top:1px solid var(--line); border-radius:0; overflow-wrap:anywhere }
+#selected .spot-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+#selected textarea { max-width:100% }
+#selected p { margin:6px 0 }
+#selected #reserve-button { padding:14px }
+#selected #reserve-button:disabled { opacity:.55 }
+.metrics { display:grid; grid-template-columns:1fr 1fr; margin:14px 0; border-radius:14px; border:1px solid var(--line); padding:14px 0; color:var(--muted) }
+.metrics div { padding:0 14px }
+.metrics div+div { border-left:1px solid var(--line) }
+.metrics strong { font-size:23px; color:var(--ink) }
+#selected .tabs { margin-top:16px }
+#selected .button.secondary-button { padding:6px 10px; margin-top:6px }
+#selected .badge-sensors { color:var(--accent); background:#eaf2ff }
+#selected .stack { min-width:0; grid-template-columns:minmax(0,1fr) }
+.result small { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+
+.driver .price-pin-wrap::before { content:""; position:absolute; height:1px; background:#45587999; width:var(--leader,0); transform-origin:left; transform:rotate(var(--angle,0rad)); pointer-events:none }
+.driver .map .leaflet-tile-pane { filter:saturate(.78) brightness(1.03) }
+
+#account-panel { overflow:auto; flex:1; padding:0 16px 20px; scrollbar-width:thin }
+#account-panel h1 { font-size:24px; margin:10px 0 20px }
+#drawer .messages { position:static; max-width:none; margin:8px 0 }
+.driver .tools [aria-current] { color:var(--accent); background:#edf3ff }
+#account-panel .account-items { grid-template-columns:minmax(0,1fr) }
+
+#account-panel[aria-busy]::before { content:""; display:block; height:100px; border-radius:16px; margin:14px 0; background:#f0f4fa; box-shadow:0 114px #f0f4fa }
