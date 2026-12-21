@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.models import User
 from apps.parkings.models import District, Parking, ParkingSpot
 
 from .models import OccupancySnapshot
@@ -39,11 +40,23 @@ class AnalyticsTests(TestCase):
         self.assertGreater(expected_occupancy("BUSINESS", 10, 1), expected_occupancy("BUSINESS", 10, 6))
         self.assertGreater(expected_occupancy("MALL", 19, 5), expected_occupancy("MALL", 7, 5))
 
-    def test_dashboard_is_public(self):
+    def test_dashboard_only_for_operators_and_admins(self):
+        url = reverse("analytics:dashboard")
+        self.assertEqual(self.client.get(url).status_code, 302)  # guest -> login page
+        self.client.force_login(User.objects.create_user("driver", password="Local!Test8274"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("home")), url)
+        self.client.force_login(User.objects.create_user("admin1", password="Local!Test8274", role=User.Role.ADMIN))
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_dashboard_for_operator(self):
+        self.client.force_login(User.objects.create_user("op", password="Local!Test8274", role=User.Role.OPERATOR))
+        self.assertContains(self.client.get(reverse("home")), reverse("analytics:dashboard"))
         response = self.client.get(reverse("analytics:dashboard"), {"parking": self.parking.pk})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["selected"], self.parking)
         self.assertEqual(response.context["free_spots"], 7)
 
     def test_dashboard_bad_parameter(self):
+        self.client.force_login(User.objects.create_user("op", password="Local!Test8274", role=User.Role.OPERATOR))
         self.assertEqual(self.client.get(reverse("analytics:dashboard"), {"parking": "x"}).status_code, 200)

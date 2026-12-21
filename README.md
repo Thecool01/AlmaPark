@@ -18,7 +18,8 @@ operators and, for the demo, the built-in simulator.
 | Map | Leaflet map with colour-coded markers, auto-refresh every 5 s, filters |
 | Search | Name, address, district; filters by district, type, max price, free spots, EV, disabled spots; sorting |
 | Real-time spots | Spot grid per parking (free / occupied / reserved), refreshes every 3 s |
-| Reservations | Book 1–3 h (optionally EV/disabled spot), cancel, "I have arrived", automatic expiry |
+| Sensor pilot | Parkings listed in `ALMAPARK_SENSOR_PARKINGS` (default: KBTU) show a spot-by-spot plan; drivers pick a spot, operators correct single spots. Other parkings use the barrier counter |
+| Reservations | Press a spot on the plan and hold it for 15 minutes; cancel, "I have arrived"; no-show is cancelled automatically (max 3 missed per day); the booking closes when the spot becomes occupied |
 | Driver reports | Report a spot free/occupied, +5 points, spam protection (cooldown + hourly limit) |
 | Reviews & favourites | 1–5 ★ reviews (one per parking), favourites, notification when a full favourite frees up |
 | Notifications | In-app notifications in the user's language, unread counter |
@@ -127,7 +128,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and pull requests.
 - [Architecture / SDD](docs/SDD.md)
 - [Exam checklist](docs/EXAM_CHECKLIST.md)
 - [Development backlog](docs/BACKLOG.md)
-- [Deployment notes](docs/DEPLOYMENT.md)
+- [Deployment to PythonAnywhere](docs/DEPLOYMENT.md)
 
 ## Future development
 

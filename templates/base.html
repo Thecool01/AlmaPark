@@ -16,8 +16,8 @@
       <div class="nav-links">
         <a href="{% url 'home' %}">{% trans 'Map' %}</a>
         <a href="{% url 'parkings:list' %}">{% trans 'Search' %}</a>
-        <a href="{% url 'analytics:dashboard' %}">{% trans 'Analytics' %}</a>
         {% if user.is_authenticated %}
+          {% if user.is_operator or user.is_admin_role %}<a href="{% url 'analytics:dashboard' %}">{% trans 'Analytics' %}</a>{% endif %}
           {% if user.is_driver %}<a href="{% url 'reservations:list' %}">{% trans 'My reservations' %}</a>{% endif %}
           {% if user.is_operator or user.is_admin_role %}<a href="{% url 'operator:dashboard' %}">{% trans 'Operator cabinet' %}</a>{% endif %}
           {% if user.is_admin_role %}<a href="{% url 'admin:index' %}">{% trans 'Admin' %}</a>{% endif %}

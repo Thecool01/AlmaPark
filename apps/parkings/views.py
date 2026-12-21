@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Avg, Exists, OuterRef, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -13,10 +14,11 @@ from apps.engagement.forms import ReviewForm
 from apps.engagement.models import Favorite
 from apps.reservations.forms import ReservationForm
 
-from .forms import AddSpotsForm, FreeCountForm, OperatorParkingForm, ParkingFilterForm, ReportForm
+from .forms import CapacityForm, FreeCountForm, OperatorParkingForm, ParkingFilterForm, ReportForm
 from .models import District, Parking, ParkingSpot, StatusReport
-from .services import (ReportRejected, attach_counts, can_manage, covered_q, managed_parkings,
-                       remember_parking, set_free_count, set_spot_status, spot_states)
+from .services import (CapacityError, ReportRejected, attach_counts, can_manage, covered_q, has_sensors,
+                       managed_parkings, remember_parking, set_capacity, set_free_count, set_spot_status,
+                       spot_states)
 
 
 def filter_parkings(params):
@@ -80,6 +82,7 @@ def parking_detail(request, pk):
         "is_favorite": user.is_authenticated and Favorite.objects.filter(user=user, parking=parking).exists(),
         "can_manage": can_manage(user, parking),
         "forecast": forecast(parking),
+        "has_sensors": has_sensors(parking),
     })
 
 
@@ -99,11 +102,21 @@ def report_spot(request, spot_id):
         source = StatusReport.Source.DRIVER
     else:
         raise PermissionDenied
+    wants_json = request.headers.get("Accept", "").startswith("application/json")
     try:
         changed = set_spot_status(spot, occupied, source, request.user)
     except ReportRejected as error:
+        if wants_json:
+            return JsonResponse({"ok": False, "message": str(error)}, status=400)
         messages.error(request, str(error))
     else:
+        if wants_json:
+            # Used by the operator's spot grid: update one cell without reloading the page.
+            attach_counts([spot.parking])
+            state = next(s["state"] for s in spot_states(spot.parking) if s["id"] == spot.id)
+            p = spot.parking
+            return JsonResponse({"ok": True, "state": state, "free": p.free, "occupied": p.occupied,
+                                 "reserved": p.reserved, "total": p.total})
         if not changed:
             messages.info(request, _("Thanks, the status was already up to date."))
         elif source == StatusReport.Source.DRIVER:
@@ -160,8 +173,17 @@ def operator_parking(request, pk):
     attach_counts([parking])
     return render(request, "operator/parking.html", {
         "parking": parking, "form": form, "spots": spot_states(parking),
-        "free_form": FreeCountForm(initial={"free": parking.free}), "spots_form": AddSpotsForm(),
+        "free_form": FreeCountForm(initial={"free": parking.free}),
+        "capacity_form": CapacityForm(initial=_capacity_initial(parking)),
+        "has_sensors": has_sensors(parking),
     })
+
+
+def _capacity_initial(parking):
+    counts = {t: 0 for t in ParkingSpot.SpotType.values}
+    for spot_type in parking.spots.values_list("spot_type", flat=True):
+        counts[spot_type] += 1
+    return {"total": sum(counts.values()), "disabled": counts["DISABLED"], "ev": counts["EV"]}
 
 
 @login_required
@@ -179,18 +201,20 @@ def operator_set_free(request, pk):
 
 @login_required
 @require_POST
-def operator_add_spots(request, pk):
+def operator_capacity(request, pk):
+    """Operator enters how many spots the parking has; spots are added or removed to match."""
     parking = _managed_parking(request, pk)
-    form = AddSpotsForm(request.POST)
+    form = CapacityForm(request.POST)
     if not form.is_valid():
-        messages.error(request, _("Enter a valid number."))
+        for error in form.non_field_errors() or [_("Enter a valid number.")]:
+            messages.error(request, error)
         return redirect("operator:parking", pk)
-    with transaction.atomic():
-        numbers = {int(n) for n in parking.spots.values_list("number", flat=True) if n.isdigit()}
-        start = max(numbers, default=0) + 1
-        count = form.cleaned_data["count"]
-        ParkingSpot.objects.bulk_create(
-            ParkingSpot(parking=parking, number=str(n), spot_type=form.cleaned_data["spot_type"])
-            for n in range(start, start + count))
-    messages.success(request, _("%(n)s spots added.") % {"n": count})
+    data = form.cleaned_data
+    try:
+        added, removed = set_capacity(parking, data["total"], data["disabled"], data["ev"])
+    except CapacityError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, _("Now %(total)s spots: %(added)s added, %(removed)s removed.") % {
+            "total": data["total"], "added": added, "removed": removed})
     return redirect("operator:parking", pk)

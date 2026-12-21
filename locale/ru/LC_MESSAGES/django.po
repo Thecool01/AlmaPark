@@ -16,21 +16,8 @@ msgstr[2] "Найдено %(counter)s парковок"
 msgstr[3] "Найдено %(counter)s парковок"
 
 #, python-format
-msgid "%(n)s spots added."
-msgstr "Добавлено мест: %(n)s."
-
-#, python-format
 msgid "%(name)s: %(n)s physically free spots."
 msgstr "%(name)s: физически свободно мест — %(n)s."
-
-msgid "1 hour"
-msgstr "1 час"
-
-msgid "2 hours"
-msgstr "2 часа"
-
-msgid "3 hours"
-msgstr "3 часа"
 
 #, python-format
 msgid "A spot is free again at %(name)s!"
@@ -47,12 +34,6 @@ msgstr "Активная бронь"
 
 msgid "Active reservations"
 msgstr "Активные брони"
-
-msgid "Add"
-msgstr "Добавить"
-
-msgid "Add spots"
-msgstr "Добавить места"
 
 msgid "Add to favourites"
 msgstr "В избранное"
@@ -90,6 +71,9 @@ msgstr "Средняя загрузка по часам (последние 14 �
 msgid "Back to the map"
 msgstr "Вернуться к карте"
 
+msgid "Barrier counter"
+msgstr "Счётчик шлагбаума"
+
 msgid "Best rated"
 msgstr "Лучший рейтинг"
 
@@ -109,6 +93,10 @@ msgstr "Отменить"
 msgid "Cancelled"
 msgstr "Отменена"
 
+msgid "Change the number and save: spots are added or removed automatically."
+msgstr ""
+"Измените число и сохраните: места добавятся или уберутся автоматически."
+
 msgid "Cheapest first"
 msgstr "Сначала дешёвые"
 
@@ -117,9 +105,6 @@ msgstr "Проверьте форму бронирования."
 
 msgid "Check the review form."
 msgstr "Проверьте форму отзыва."
-
-msgid "Choose a duration from 1 to 3 hours."
-msgstr "Выберите длительность от 1 до 3 часов."
 
 msgid "City occupancy"
 msgstr "Загрузка по городу"
@@ -157,9 +142,6 @@ msgstr "Районы"
 msgid "Driver"
 msgstr "Водитель"
 
-msgid "Duration"
-msgstr "Длительность"
-
 msgid "EV charging"
 msgstr "Зарядка электромобиля"
 
@@ -172,8 +154,11 @@ msgstr "Эл. почта"
 msgid "Enter a valid number."
 msgstr "Введите корректное число."
 
-msgid "Enter the number from the barrier counter."
-msgstr "Введите число со счётчика шлагбаума."
+msgid ""
+"Enter the number from the barrier counter. This is the main way to update "
+"the parking."
+msgstr ""
+"Введите число со счётчика шлагбаума. Это основной способ обновлять парковку."
 
 msgid "Favourites"
 msgstr "Избранное"
@@ -193,6 +178,9 @@ msgstr "Бесплатно"
 msgid "Free spaces"
 msgstr "Свободные места"
 
+msgid "Free spots (barrier counter)"
+msgstr "Свободные места (счётчик шлагбаума)"
+
 msgid "Free spots in the city now"
 msgstr "Свободных мест в городе сейчас"
 
@@ -204,6 +192,10 @@ msgstr "С"
 
 msgid "I have arrived"
 msgstr "Я приехал(а)"
+
+#, python-format
+msgid "If it was not you, the nearest free spot is #%(number)s."
+msgstr "Если это были не вы, ближайшее свободное место — №%(number)s."
 
 msgid "In favourites"
 msgstr "В избранном"
@@ -247,6 +239,13 @@ msgstr "Мои брони"
 msgid "Name"
 msgstr "Название"
 
+msgid ""
+"Needed only when every spot has a sensor or camera. Press a spot to switch "
+"it between free and occupied."
+msgstr ""
+"Нужна, только если на каждом месте есть датчик или камера. Нажмите на место,"
+" чтобы переключить «свободно/занято»."
+
 msgid "New accounts are created with the Driver role."
 msgstr "Новые аккаунты создаются с ролью «Водитель»."
 
@@ -274,11 +273,24 @@ msgstr "Пока недостаточно истории."
 msgid "Notifications"
 msgstr "Уведомления"
 
+#, python-format
+msgid "Now %(total)s spots: %(added)s added, %(removed)s removed."
+msgstr "Теперь мест: %(total)s. Добавлено: %(added)s, удалено: %(removed)s."
+
+msgid "Number of spots"
+msgstr "Количество мест"
+
 msgid "Occupancy, %"
 msgstr "Загрузка, %"
 
 msgid "Occupied"
 msgstr "Занято"
+
+msgid "Of them for disabled drivers"
+msgstr "Из них для водителей с инвалидностью"
+
+msgid "Of them with EV charging"
+msgstr "Из них с зарядкой для электромобилей"
 
 msgid "Only drivers can reserve spots."
 msgstr "Бронировать места могут только водители."
@@ -320,8 +332,8 @@ msgstr ""
 msgid "Points"
 msgstr "Баллы"
 
-msgid "Press a spot to switch it between free and occupied."
-msgstr "Нажмите на место, чтобы переключить его между «свободно» и «занято»."
+msgid "Press a free (green) spot on the plan to choose it."
+msgstr "Нажмите на свободное (зелёное) место на схеме, чтобы выбрать его."
 
 msgid "Price and opening hours"
 msgstr "Цена и часы работы"
@@ -353,11 +365,11 @@ msgstr "Бронь отменена."
 msgid "Reservation not found."
 msgstr "Бронь не найдена."
 
-msgid "Reserve"
-msgstr "Забронировать"
-
 msgid "Reserve a spot"
 msgstr "Забронировать место"
+
+msgid "Reserve this spot"
+msgstr "Забронировать это место"
 
 msgid "Reserved"
 msgstr "Забронировано"
@@ -386,8 +398,20 @@ msgstr "Поиск парковок"
 msgid "Search results"
 msgstr "Результаты поиска"
 
+msgid "Selected spot"
+msgstr "Выбранное место"
+
 msgid "Send review"
 msgstr "Отправить отзыв"
+
+msgid "Sensors on every spot"
+msgstr "Датчики на каждом месте"
+
+msgid ""
+"Sensors update every spot automatically. Press a spot to correct it by hand."
+msgstr ""
+"Датчики обновляют каждое место автоматически. Нажмите на место, чтобы "
+"исправить его вручную."
 
 msgid "Shopping mall"
 msgstr "Торговый центр"
@@ -404,6 +428,10 @@ msgstr "Выйти"
 msgid "Simulator"
 msgstr "Симулятор"
 
+msgid "Some spots are reserved by drivers right now. Try again in 15 minutes."
+msgstr ""
+"Часть мест сейчас забронирована водителями. Попробуйте через 15 минут."
+
 msgid "Sorry, there are no free spots."
 msgstr "К сожалению, свободных мест нет."
 
@@ -413,6 +441,9 @@ msgstr "Сортировка"
 msgid "Source"
 msgstr "Источник"
 
+msgid "Special spots cannot be more than the total."
+msgstr "Специальных мест не может быть больше общего числа."
+
 msgid "Spot"
 msgstr "Место"
 
@@ -421,9 +452,20 @@ msgid "Spot #%(n)s is reserved for you."
 msgstr "Место №%(n)s забронировано для вас."
 
 #, python-format
-msgid "Spot #%(number)s at %(name)s is reserved for you until %(time)s."
+msgid ""
+"Spot #%(number)s at %(name)s is held for you until %(time)s. If you do not "
+"arrive by then, the reservation is cancelled automatically."
 msgstr ""
-"Место №%(number)s на парковке %(name)s забронировано для вас до %(time)s."
+"Место №%(number)s на парковке «%(name)s» закреплено за вами до %(time)s. "
+"Если вы не приедете к этому времени, бронь отменится автоматически."
+
+#, python-format
+msgid ""
+"Spot #%(number)s at %(name)s is now marked as occupied, so your reservation "
+"is closed."
+msgstr ""
+"Место №%(number)s на парковке «%(name)s» отмечено как занятое, поэтому ваша "
+"бронь закрыта."
 
 msgid "Spot is free"
 msgstr "Место свободно"
@@ -434,8 +476,8 @@ msgstr "Место занято"
 msgid "Spot type"
 msgstr "Тип места"
 
-msgid "Spots"
-msgstr "Места"
+msgid "Spot-by-spot plan (for parkings with sensors)"
+msgstr "Схема по местам (для парковок с датчиками)"
 
 msgid "Spots for disabled drivers"
 msgstr "Места для водителей с инвалидностью"
@@ -467,6 +509,21 @@ msgstr "Спасибо! Вы получили 5 баллов."
 msgid "Thanks, the status was already up to date."
 msgstr "Спасибо, статус уже был актуальным."
 
+msgid "The number comes from the barrier counter at the entrance."
+msgstr "Число приходит со счётчика шлагбаума на въезде."
+
+msgid ""
+"The spot is held for 15 minutes. If you do not arrive, the reservation is "
+"cancelled automatically."
+msgstr ""
+"Место держится 15 минут. Если вы не приедете, бронь отменится автоматически."
+
+msgid "This spot is for drivers with disabilities."
+msgstr "Это место для водителей с инвалидностью."
+
+msgid "This spot is not free any more. Please choose another one."
+msgstr "Это место уже занято. Выберите другое."
+
 msgid "This spot was just booked by someone else. Please try again."
 msgstr "Это место только что забронировал кто-то другой. Попробуйте ещё раз."
 
@@ -478,6 +535,9 @@ msgstr "Слишком много неудачных попыток. Попро�
 
 msgid "Too many reports in the last hour. Please try again later."
 msgstr "Слишком много отчётов за последний час. Попробуйте позже."
+
+msgid "Total spots"
+msgstr "Всего мест"
 
 msgid "Type"
 msgstr "Тип"
@@ -491,9 +551,6 @@ msgstr "Обычная загрузка по часам"
 msgid "Until"
 msgstr "До"
 
-msgid "Update occupancy"
-msgstr "Обновить загрузку"
-
 msgid "User"
 msgstr "Пользователь"
 
@@ -506,6 +563,12 @@ msgstr "Обычно больше всего машин в %(h)s:00 (занят�
 
 msgid "View details"
 msgstr "Подробнее"
+
+msgid ""
+"We will hold a free spot for you; its number will be shown in My "
+"reservations."
+msgstr ""
+"Мы закрепим за вами свободное место, его номер будет в разделе «Мои брони»."
 
 msgid "Welcome to AlmaPark!"
 msgstr "Добро пожаловать в AlmaPark!"
@@ -521,6 +584,13 @@ msgstr "У вас нет прав для просмотра этой стран�
 
 msgid "You have already reported this spot. Please wait a couple of minutes."
 msgstr "Вы уже отправляли отчёт об этом месте. Подождите пару минут."
+
+msgid ""
+"You have cancelled or missed 3 reservations today. You can reserve again "
+"tomorrow."
+msgstr ""
+"Сегодня вы уже отменили или пропустили 3 брони. Забронировать снова можно "
+"завтра."
 
 msgid "Your review was updated."
 msgstr "Ваш отзыв обновлён."

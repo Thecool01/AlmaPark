@@ -14,21 +14,8 @@ msgstr[0] "%(counter)s тұрақ табылды"
 msgstr[1] "%(counter)s тұрақ табылды"
 
 #, python-format
-msgid "%(n)s spots added."
-msgstr "Қосылған орын саны: %(n)s."
-
-#, python-format
 msgid "%(name)s: %(n)s physically free spots."
 msgstr "%(name)s: іс жүзінде бос орын саны — %(n)s."
-
-msgid "1 hour"
-msgstr "1 сағат"
-
-msgid "2 hours"
-msgstr "2 сағат"
-
-msgid "3 hours"
-msgstr "3 сағат"
 
 #, python-format
 msgid "A spot is free again at %(name)s!"
@@ -45,12 +32,6 @@ msgstr "Белсенді брон"
 
 msgid "Active reservations"
 msgstr "Белсенді брондаулар"
-
-msgid "Add"
-msgstr "Қосу"
-
-msgid "Add spots"
-msgstr "Орын қосу"
 
 msgid "Add to favourites"
 msgstr "Таңдаулыларға қосу"
@@ -88,6 +69,9 @@ msgstr "Сағат бойынша орташа толуы (соңғы 14 күн)
 msgid "Back to the map"
 msgstr "Картаға оралу"
 
+msgid "Barrier counter"
+msgstr "Шлагбаум есептегіші"
+
 msgid "Best rated"
 msgstr "Ең жоғары рейтинг"
 
@@ -107,6 +91,10 @@ msgstr "Бас тарту"
 msgid "Cancelled"
 msgstr "Бас тартылды"
 
+msgid "Change the number and save: spots are added or removed automatically."
+msgstr ""
+"Санды өзгертіп, сақтаңыз: орындар автоматты түрде қосылады немесе жойылады."
+
 msgid "Cheapest first"
 msgstr "Алдымен арзандары"
 
@@ -115,9 +103,6 @@ msgstr "Брондау формасын тексеріңіз."
 
 msgid "Check the review form."
 msgstr "Пікір формасын тексеріңіз."
-
-msgid "Choose a duration from 1 to 3 hours."
-msgstr "1-ден 3 сағатқа дейінгі ұзақтықты таңдаңыз."
 
 msgid "City occupancy"
 msgstr "Қала бойынша толуы"
@@ -155,9 +140,6 @@ msgstr "Аудандар"
 msgid "Driver"
 msgstr "Жүргізуші"
 
-msgid "Duration"
-msgstr "Ұзақтығы"
-
 msgid "EV charging"
 msgstr "Электрокөлік зарядтау"
 
@@ -170,8 +152,12 @@ msgstr "Эл. пошта"
 msgid "Enter a valid number."
 msgstr "Дұрыс сан енгізіңіз."
 
-msgid "Enter the number from the barrier counter."
-msgstr "Шлагбаум есептегішіндегі санды енгізіңіз."
+msgid ""
+"Enter the number from the barrier counter. This is the main way to update "
+"the parking."
+msgstr ""
+"Шлагбаум есептегішіндегі санды енгізіңіз. Бұл тұрақты жаңартудың негізгі "
+"тәсілі."
 
 msgid "Favourites"
 msgstr "Таңдаулылар"
@@ -191,6 +177,9 @@ msgstr "Тегін"
 msgid "Free spaces"
 msgstr "Бос орындар"
 
+msgid "Free spots (barrier counter)"
+msgstr "Бос орындар (шлагбаум есептегіші)"
+
 msgid "Free spots in the city now"
 msgstr "Қазір қаладағы бос орындар"
 
@@ -202,6 +191,10 @@ msgstr "Басталуы"
 
 msgid "I have arrived"
 msgstr "Мен келдім"
+
+#, python-format
+msgid "If it was not you, the nearest free spot is #%(number)s."
+msgstr "Егер бұл сіз болмасаңыз, ең жақын бос орын — №%(number)s."
 
 msgid "In favourites"
 msgstr "Таңдаулыларда"
@@ -245,6 +238,13 @@ msgstr "Менің брондауларым"
 msgid "Name"
 msgstr "Атауы"
 
+msgid ""
+"Needed only when every spot has a sensor or camera. Press a spot to switch "
+"it between free and occupied."
+msgstr ""
+"Әр орында датчик немесе камера болса ғана қажет. Бос/бос емес күйін ауыстыру"
+" үшін орынды басыңыз."
+
 msgid "New accounts are created with the Driver role."
 msgstr "Жаңа аккаунттар «Жүргізуші» рөлімен жасалады."
 
@@ -272,11 +272,24 @@ msgstr "Тарих әлі жеткіліксіз."
 msgid "Notifications"
 msgstr "Хабарландырулар"
 
+#, python-format
+msgid "Now %(total)s spots: %(added)s added, %(removed)s removed."
+msgstr "Енді орын саны: %(total)s. Қосылды: %(added)s, жойылды: %(removed)s."
+
+msgid "Number of spots"
+msgstr "Орындар саны"
+
 msgid "Occupancy, %"
 msgstr "Толуы, %"
 
 msgid "Occupied"
 msgstr "Бос емес"
+
+msgid "Of them for disabled drivers"
+msgstr "Оның ішінде мүгедектігі бар жүргізушілерге"
+
+msgid "Of them with EV charging"
+msgstr "Оның ішінде электромобиль зарядтайтын"
 
 msgid "Only drivers can reserve spots."
 msgstr "Орынды тек жүргізушілер брондай алады."
@@ -318,8 +331,8 @@ msgstr ""
 msgid "Points"
 msgstr "Ұпайлар"
 
-msgid "Press a spot to switch it between free and occupied."
-msgstr "Орынды бос және бос емес күйі арасында ауыстыру үшін басыңыз."
+msgid "Press a free (green) spot on the plan to choose it."
+msgstr "Таңдау үшін сызбадағы бос (жасыл) орынды басыңыз."
 
 msgid "Price and opening hours"
 msgstr "Бағасы және жұмыс уақыты"
@@ -351,11 +364,11 @@ msgstr "Брондаудан бас тартылды."
 msgid "Reservation not found."
 msgstr "Брон табылмады."
 
-msgid "Reserve"
-msgstr "Брондау"
-
 msgid "Reserve a spot"
 msgstr "Орынды брондау"
+
+msgid "Reserve this spot"
+msgstr "Осы орынды брондау"
 
 msgid "Reserved"
 msgstr "Брондалған"
@@ -384,8 +397,20 @@ msgstr "Тұрақтарды іздеу"
 msgid "Search results"
 msgstr "Іздеу нәтижелері"
 
+msgid "Selected spot"
+msgstr "Таңдалған орын"
+
 msgid "Send review"
 msgstr "Пікір жіберу"
+
+msgid "Sensors on every spot"
+msgstr "Әр орында датчик"
+
+msgid ""
+"Sensors update every spot automatically. Press a spot to correct it by hand."
+msgstr ""
+"Датчиктер әр орынды автоматты түрде жаңартады. Қолмен түзету үшін орынды "
+"басыңыз."
 
 msgid "Shopping mall"
 msgstr "Сауда орталығы"
@@ -402,6 +427,10 @@ msgstr "Шығу"
 msgid "Simulator"
 msgstr "Симулятор"
 
+msgid "Some spots are reserved by drivers right now. Try again in 15 minutes."
+msgstr ""
+"Кейбір орындарды қазір жүргізушілер брондаған. 15 минуттан кейін қайталаңыз."
+
 msgid "Sorry, there are no free spots."
 msgstr "Өкінішке қарай, бос орын жоқ."
 
@@ -411,6 +440,9 @@ msgstr "Сұрыптау"
 msgid "Source"
 msgstr "Дереккөз"
 
+msgid "Special spots cannot be more than the total."
+msgstr "Арнайы орындар жалпы саннан көп бола алмайды."
+
 msgid "Spot"
 msgstr "Орын"
 
@@ -419,8 +451,20 @@ msgid "Spot #%(n)s is reserved for you."
 msgstr "№%(n)s орын сізге брондалды."
 
 #, python-format
-msgid "Spot #%(number)s at %(name)s is reserved for you until %(time)s."
-msgstr "%(name)s тұрағындағы №%(number)s орын сізге %(time)s дейін брондалды."
+msgid ""
+"Spot #%(number)s at %(name)s is held for you until %(time)s. If you do not "
+"arrive by then, the reservation is cancelled automatically."
+msgstr ""
+"%(name)s тұрағындағы №%(number)s орын сізге %(time)s дейін бекітілді. Осы "
+"уақытқа дейін келмесеңіз, бронь автоматты түрде жойылады."
+
+#, python-format
+msgid ""
+"Spot #%(number)s at %(name)s is now marked as occupied, so your reservation "
+"is closed."
+msgstr ""
+"%(name)s тұрағындағы №%(number)s орын бос емес деп белгіленді, сондықтан "
+"броньыңыз жабылды."
 
 msgid "Spot is free"
 msgstr "Орын бос"
@@ -431,8 +475,8 @@ msgstr "Орын бос емес"
 msgid "Spot type"
 msgstr "Орын түрі"
 
-msgid "Spots"
-msgstr "Орындар"
+msgid "Spot-by-spot plan (for parkings with sensors)"
+msgstr "Орындар сызбасы (датчигі бар тұрақтар үшін)"
 
 msgid "Spots for disabled drivers"
 msgstr "Мүмкіндігі шектеулі жүргізушілерге арналған орындар"
@@ -464,6 +508,20 @@ msgstr "Рахмет! Сіз 5 ұпай алдыңыз."
 msgid "Thanks, the status was already up to date."
 msgstr "Рахмет, мәртебе онсыз да өзекті еді."
 
+msgid "The number comes from the barrier counter at the entrance."
+msgstr "Сан кіреберістегі шлагбаум есептегішінен келеді."
+
+msgid ""
+"The spot is held for 15 minutes. If you do not arrive, the reservation is "
+"cancelled automatically."
+msgstr "Орын 15 минут сақталады. Келмесеңіз, бронь автоматты түрде жойылады."
+
+msgid "This spot is for drivers with disabilities."
+msgstr "Бұл орын мүгедектігі бар жүргізушілерге арналған."
+
+msgid "This spot is not free any more. Please choose another one."
+msgstr "Бұл орын енді бос емес. Басқасын таңдаңыз."
+
 msgid "This spot was just booked by someone else. Please try again."
 msgstr "Бұл орынды жаңа ғана басқа біреу брондады. Қайталап көріңіз."
 
@@ -475,6 +533,9 @@ msgstr "Сәтсіз әрекеттер тым көп. 5 минуттан кей
 
 msgid "Too many reports in the last hour. Please try again later."
 msgstr "Соңғы сағатта есептер тым көп. Кейінірек қайталаңыз."
+
+msgid "Total spots"
+msgstr "Барлық орын"
 
 msgid "Type"
 msgstr "Түрі"
@@ -488,9 +549,6 @@ msgstr "Сағат бойынша әдеттегі толуы"
 msgid "Until"
 msgstr "Аяқталуы"
 
-msgid "Update occupancy"
-msgstr "Толуды жаңарту"
-
 msgid "User"
 msgstr "Пайдаланушы"
 
@@ -503,6 +561,13 @@ msgstr "Әдетте ең көп толатын уақыт — %(h)s:00 (%(v)s%%
 
 msgid "View details"
 msgstr "Толығырақ"
+
+msgid ""
+"We will hold a free spot for you; its number will be shown in My "
+"reservations."
+msgstr ""
+"Біз сізге бос орын бекітеміз, оның нөмірі «Менің броньдарым» бөлімінде "
+"көрсетіледі."
 
 msgid "Welcome to AlmaPark!"
 msgstr "AlmaPark-қа қош келдіңіз!"
@@ -518,6 +583,13 @@ msgstr "Бұл бетті ашуға құқығыңыз жоқ."
 
 msgid "You have already reported this spot. Please wait a couple of minutes."
 msgstr "Сіз бұл орын туралы хабарлап қойдыңыз. Бірнеше минут күтіңіз."
+
+msgid ""
+"You have cancelled or missed 3 reservations today. You can reserve again "
+"tomorrow."
+msgstr ""
+"Бүгін сіз 3 броньды болдырмадыңыз немесе өткізіп алдыңыз. Ертең қайта "
+"брондай аласыз."
 
 msgid "Your review was updated."
 msgstr "Пікіріңіз жаңартылды."

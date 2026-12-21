@@ -35,10 +35,17 @@ class FreeCountForm(forms.Form):
     free = forms.IntegerField(label=_("Free spots now"), min_value=0, max_value=10000)
 
 
-class AddSpotsForm(forms.Form):
-    count = forms.IntegerField(label=_("Add spots"), min_value=1, max_value=200)
-    spot_type = forms.ChoiceField(label=_("Spot type"), choices=[
-        ("REGULAR", _("Regular")), ("DISABLED", _("For disabled drivers")), ("EV", _("EV charging"))])
+class CapacityForm(forms.Form):
+    """Number of spots in the parking. The system adds or removes spots to match it."""
+    total = forms.IntegerField(label=_("Total spots"), min_value=0, max_value=5000)
+    disabled = forms.IntegerField(label=_("Of them for disabled drivers"), min_value=0, max_value=5000, initial=0)
+    ev = forms.IntegerField(label=_("Of them with EV charging"), min_value=0, max_value=5000, initial=0)
+
+    def clean(self):
+        data = super().clean()
+        if all(k in data for k in ("total", "disabled", "ev")) and data["disabled"] + data["ev"] > data["total"]:
+            raise forms.ValidationError(_("Special spots cannot be more than the total."))
+        return data
 
 
 class ReportForm(forms.Form):

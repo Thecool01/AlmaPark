@@ -29,7 +29,8 @@ def reserve(request, parking_id):
         messages.error(request, _("Check the reservation form."))
         return redirect(parking)
     try:
-        reservation = reserve_spot(request.user, parking, form.cleaned_data["hours"], form.cleaned_data["spot_type"])
+        reservation = reserve_spot(request.user, parking, form.cleaned_data["spot_type"],
+                                   form.cleaned_data["spot_id"])
     except ReservationError as error:
         messages.error(request, str(error))
         return redirect(parking)

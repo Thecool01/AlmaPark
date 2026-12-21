@@ -20,11 +20,14 @@
 </div>
 
 <div class="detail-grid">
+  {% if has_sensors %}
   <section class="card">
+    <p class="badge-sensors">📡 {% trans 'Sensors on every spot' %}</p>
     <h2>{% trans 'Spots in real time' %}: <span id="free-count">{{ parking.free }}</span> / {{ parking.total }} {% trans 'free' %}</h2>
     <p class="legend"><span class="dot green"></span> {% trans 'Free' %} <span class="dot red"></span> {% trans 'Occupied' %} <span class="dot blue"></span> {% trans 'Reserved' %} · ♿ {% trans 'for disabled drivers' %} · ⚡ {% trans 'EV charging' %}</p>
     <div id="spots" class="spot-grid" data-api-url="{% url 'api:parking' parking.pk %}"
-         data-report-url="{% url 'parkings:report' 0 %}" data-can-report="{{ user.is_authenticated|yesno:'1,0' }}">
+         data-report-url="{% url 'parkings:report' 0 %}" data-can-report="{{ user.is_authenticated|yesno:'1,0' }}"
+         data-can-reserve="{% if user.is_authenticated and user.is_driver %}1{% else %}0{% endif %}">
       {% for spot in spots %}<div class="spot {{ spot.state }}">{{ spot.number }}</div>{% endfor %}
     </div>
     {% if user.is_authenticated %}
@@ -36,13 +39,28 @@
     <p class="muted">{% trans 'Click a spot to report its status and earn 5 points.' %}</p>
     {% endif %}
   </section>
+  {% else %}
+  <section class="card">
+    <p class="badge-sensors">🚧 {% trans 'Barrier counter' %}</p>
+    <h2>{% trans 'Free spots now' %}: <span id="free-count" data-api-url="{% url 'api:parking' parking.pk %}">{{ parking.free }}</span> / {{ parking.total }}</h2>
+    <p class="muted">{% trans 'The number comes from the barrier counter at the entrance.' %}</p>
+  </section>
+  {% endif %}
 
   <section class="card">
     <h2>{% trans 'Reserve a spot' %}</h2>
     {% if user.is_authenticated and user.is_driver %}
-    <form method="post" action="{% url 'reservations:reserve' parking.pk %}" class="stack">{% csrf_token %}
-      {{ reservation_form.as_p }}
-      <button class="button">{% trans 'Reserve' %}</button>
+    <form method="post" action="{% url 'reservations:reserve' parking.pk %}" class="stack" id="reserve-form">{% csrf_token %}
+      {% if has_sensors %}
+      <p class="muted" id="reserve-hint">{% trans 'Press a free (green) spot on the plan to choose it.' %}</p>
+      <p id="reserve-selected" hidden>{% trans 'Selected spot' %}: <strong>#<span id="reserve-number"></span></strong> <span id="reserve-type"></span></p>
+      <p id="reserve-disabled-note" class="notice" hidden>{% trans 'This spot is for drivers with disabilities.' %}</p>
+      {{ reservation_form.spot_id }}
+      {% else %}
+      <p class="muted">{% trans 'We will hold a free spot for you; its number will be shown in My reservations.' %}</p>
+      {% endif %}
+      <p class="muted">{% trans 'The spot is held for 15 minutes. If you do not arrive, the reservation is cancelled automatically.' %}</p>
+      <button class="button" id="reserve-button"{% if has_sensors %} disabled{% endif %}>{% if has_sensors %}{% trans 'Reserve this spot' %}{% else %}{% trans 'Reserve a spot' %}{% endif %}</button>
     </form>
     {% elif user.is_authenticated %}
     <p class="muted">{% trans 'Only drivers can reserve spots.' %}</p>

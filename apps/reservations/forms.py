@@ -5,10 +5,10 @@ from apps.parkings.models import ParkingSpot
 
 
 class ReservationForm(forms.Form):
-    hours = forms.TypedChoiceField(label=_("Duration"), coerce=int,
-                                   choices=[(1, _("1 hour")), (2, _("2 hours")), (3, _("3 hours"))])
     spot_type = forms.ChoiceField(label=_("Spot type"), required=False, choices=[
         ("", _("Any spot"))] + list(ParkingSpot.SpotType.choices))
+    # The spot the driver pressed on the plan. Empty = pick the best free spot automatically.
+    spot_id = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
 
     def __init__(self, *args, parking=None, **kwargs):
         super().__init__(*args, **kwargs)

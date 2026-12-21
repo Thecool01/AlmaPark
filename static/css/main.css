@@ -101,3 +101,7 @@ textarea { border:1px solid #8fa0ad; border-radius:7px; font:inherit; padding:9p
 a.parking-item { text-decoration:none; color:var(--ink); }
 .map-small { min-height:420px; margin-bottom:16px; }
 tr.mine { background:#e8f2ef; }
+
+/* the spot the driver pressed */
+.spot.selected { outline:3px solid #0b5ed7; outline-offset:2px; font-weight:700; }
+.badge-sensors { display:inline-block; margin:0 0 6px; padding:3px 10px; border-radius:999px; background:#eef2f7; font-size:.85rem; }

@@ -4,6 +4,20 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_env_file(path):
+    """Read KEY=VALUE lines from a local .env file (not in git). Real environment variables win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file(BASE_DIR / ".env")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
     "django-insecure-only-for-local-almapark-development" if DEBUG else ""
@@ -90,3 +104,12 @@ if not DEBUG:
 
 # Passwords for demo accounts created by `seed_demo` (local development only).
 DEMO_PASSWORD = os.environ.get("ALMAPARK_DEMO_PASSWORD", "")
+
+# Hosting without background processes (e.g. PythonAnywhere free): when > 0, the occupancy
+# simulator makes one step during page/API requests, at most once per this many seconds.
+LIVE_SIMULATION_SECONDS = int(os.environ.get("ALMAPARK_LIVE_SIMULATION_SECONDS", "0"))
+
+# Parkings with a sensor on every spot (pilot), matched by name. They show a spot-by-spot
+# plan; all other parkings work with the barrier counter. No extra database field (ER unchanged).
+SENSOR_PARKING_KEYWORDS = [word.strip() for word in os.environ.get(
+    "ALMAPARK_SENSOR_PARKINGS", "KBTU").split(",") if word.strip()]

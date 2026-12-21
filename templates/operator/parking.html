@@ -1,36 +1,48 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block title %}{{ parking.name }} | {% trans 'Operator cabinet' %}{% endblock %}
 {% block content %}
 <a href="{% url 'operator:dashboard' %}">← {% trans 'Operator cabinet' %}</a>
 <h1>{{ parking.name }}</h1>
-<p><strong>{{ parking.free }}</strong> {% trans 'free' %} · {{ parking.occupied }} {% trans 'occupied' %} · {{ parking.reserved }} {% trans 'reserved' %} · {{ parking.total }} {% trans 'total' %}</p>
+<p><strong data-count="free">{{ parking.free }}</strong> {% trans 'free' %} · <span data-count="occupied">{{ parking.occupied }}</span> {% trans 'occupied' %} · <span data-count="reserved">{{ parking.reserved }}</span> {% trans 'reserved' %} · <span data-count="total">{{ parking.total }}</span> {% trans 'total' %}</p>
+<p class="badge-sensors">{% if has_sensors %}📡 {% trans 'Sensors on every spot' %}{% else %}🚧 {% trans 'Barrier counter' %}{% endif %}</p>
 <div class="detail-grid">
+  {% if not has_sensors %}
   <section class="card">
-    <h2>{% trans 'Update occupancy' %}</h2>
-    <p class="muted">{% trans 'Enter the number from the barrier counter.' %}</p>
+    <h2>{% trans 'Free spots (barrier counter)' %}</h2>
+    <p class="muted">{% trans 'Enter the number from the barrier counter. This is the main way to update the parking.' %}</p>
     <form method="post" action="{% url 'operator:set_free' parking.pk %}" class="stack">{% csrf_token %}{{ free_form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>{% trans 'Number of spots' %}</h2>
+    <p class="muted">{% trans 'Change the number and save: spots are added or removed automatically.' %}</p>
+    <form method="post" action="{% url 'operator:capacity' parking.pk %}" class="stack">{% csrf_token %}{{ capacity_form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
   </section>
   <section class="card">
     <h2>{% trans 'Price and opening hours' %}</h2>
     <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
   </section>
-  <section class="card">
-    <h2>{% trans 'Add spots' %}</h2>
-    <form method="post" action="{% url 'operator:add_spots' parking.pk %}" class="stack">{% csrf_token %}{{ spots_form.as_p }}<button class="button">{% trans 'Add' %}</button></form>
-  </section>
-  <section class="card wide">
-    <h2>{% trans 'Spots' %}</h2>
-    <p class="muted">{% trans 'Press a spot to switch it between free and occupied.' %}</p>
-    <div class="spot-grid">
-    {% for s in spots %}
-      <form method="post" action="{% url 'parkings:report' s.id %}">{% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-        <input type="hidden" name="status" value="{% if s.state == 'occupied' %}free{% else %}occupied{% endif %}">
-        <button class="spot {{ s.state }}" title="{{ s.state }}">{{ s.number }}</button>
-      </form>
-    {% endfor %}
-    </div>
+  <section class="card wide" id="spots">
+    <details{% if has_sensors %} open{% endif %}>
+      <summary><strong>{% trans 'Spot-by-spot plan (for parkings with sensors)' %}</strong></summary>
+      {% if has_sensors %}
+      <p class="muted">{% trans 'Sensors update every spot automatically. Press a spot to correct it by hand.' %}</p>
+      {% else %}
+      <p class="muted">{% trans 'Needed only when every spot has a sensor or camera. Press a spot to switch it between free and occupied.' %}</p>
+      {% endif %}
+      <p class="notice" id="spot-error" hidden></p>
+      <div class="spot-grid" id="operator-spots">
+      {% for s in spots %}
+        <form method="post" action="{% url 'parkings:report' s.id %}" class="spot-toggle">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}#spots">
+          <input type="hidden" name="status" value="{% if s.state == 'occupied' %}free{% else %}occupied{% endif %}">
+          <button class="spot {{ s.state }}" title="{{ s.state }}">{{ s.number }}{% if s.type == 'DISABLED' %} ♿{% elif s.type == 'EV' %} ⚡{% endif %}</button>
+        </form>
+      {% endfor %}
+      </div>
+    </details>
   </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/modules/operator_spots.js' %}"></script>{% endblock %}

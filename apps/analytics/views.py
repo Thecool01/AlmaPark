@@ -1,5 +1,7 @@
 from collections import defaultdict
 
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Avg, Count
 from django.shortcuts import render
 from django.utils import timezone
@@ -11,8 +13,12 @@ from apps.reservations.models import Reservation
 from .services import forecast
 
 
+@login_required
 def dashboard(request):
-    """Public occupancy analytics: current load, history by hour, forecast and data sources."""
+    """City-wide occupancy analytics for parking operators and admins (not for drivers):
+    current load, history by hour, forecast and data sources."""
+    if not (request.user.is_operator or request.user.is_admin_role):
+        raise PermissionDenied
     parkings = attach_counts(Parking.objects.select_related("district").annotate(rating=Avg("reviews__rating")))
     selected = None
     try:

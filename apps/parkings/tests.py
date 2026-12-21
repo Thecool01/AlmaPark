@@ -1,7 +1,7 @@
 from io import StringIO
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import User
@@ -142,6 +142,45 @@ class OperatorCabinetTests(TestCase):
         response = self.client.post(reverse("operator:set_free", args=[self.foreign.pk]), {"free": 0})
         self.assertEqual(response.status_code, 403)
 
+    def test_spot_toggle_without_page_reload(self):
+        self.client.force_login(self.operator)
+        spot = self.parking.spots.get(number="1")
+        response = self.client.post(reverse("parkings:report", args=[spot.pk]), {"status": "occupied"},
+                                    HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual((data["state"], data["free"], data["occupied"]), ("occupied", 9, 1))
+        spot.refresh_from_db()
+        self.assertTrue(spot.is_occupied)
+        page = self.client.get(reverse("operator:parking", args=[self.parking.pk]))
+        self.assertContains(page, "#spots")  # without JS the page comes back to the grid
+
+    def test_capacity_adds_and_removes_spots(self):
+        self.client.force_login(self.operator)
+        url = reverse("operator:capacity", args=[self.parking.pk])
+        self.client.post(url, {"total": 13, "disabled": 2, "ev": 1})
+        types = list(self.parking.spots.values_list("spot_type", flat=True))
+        self.assertEqual((len(types), types.count("DISABLED"), types.count("EV")), (13, 2, 1))
+        # several spots at once; free spots go first, occupied ones stay
+        self.parking.spots.filter(number="1").update(is_occupied=True)
+        self.client.post(url, {"total": 5, "disabled": 0, "ev": 0})
+        self.assertEqual(self.parking.spots.count(), 5)
+        self.assertTrue(self.parking.spots.filter(number="1", is_occupied=True).exists())
+        # special spots cannot exceed the total
+        self.client.post(url, {"total": 2, "disabled": 3, "ev": 0})
+        self.assertEqual(self.parking.spots.count(), 5)
+
+    def test_capacity_keeps_reserved_spots(self):
+        from apps.reservations.services import reserve_spot
+        self.client.force_login(self.operator)
+        url = reverse("operator:capacity", args=[self.parking.pk])
+        self.client.post(url, {"total": 1, "disabled": 0, "ev": 0})
+        reservation = reserve_spot(User.objects.create_user("drv", password="Local!Test8274"), self.parking)
+        self.client.post(url, {"total": 0, "disabled": 0, "ev": 0})
+        self.assertTrue(self.parking.spots.filter(pk=reservation.spot_id).exists())
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url, {"total": 50, "disabled": 0, "ev": 0}).status_code, 403)
+
     def test_driver_cannot_open_cabinet(self):
         driver = User.objects.create_user("driver", password="Local!Test8274")
         self.client.force_login(driver)
@@ -162,11 +201,59 @@ class OperatorCabinetTests(TestCase):
         self.client.force_login(self.operator)
         self.client.post(reverse("operator:parking", args=[self.parking.pk]),
                          {"price_per_hour": "250", "opening_hours": "09:00-21:00"})
-        self.client.post(reverse("operator:add_spots", args=[self.parking.pk]), {"count": 2, "spot_type": "EV"})
+        self.client.post(reverse("operator:capacity", args=[self.parking.pk]), {"total": 12, "disabled": 0, "ev": 2})
         self.parking.refresh_from_db()
         self.assertEqual(self.parking.price_per_hour, 250)
         self.assertEqual(self.parking.spots.count(), 12)
         self.assertTrue(self.parking.spots.filter(number="12", spot_type="EV").exists())
+
+
+class SensorModeTests(TestCase):
+    def setUp(self):
+        district = District.objects.create(name="Almaly")
+        self.kbtu = Parking.objects.create(name="KBTU — zone", district=district, address="A", latitude=43.2,
+                                           longitude=76.9)
+        self.mall = Parking.objects.create(name="Mall", district=district, address="B", latitude=43.2,
+                                           longitude=76.9)
+        for p in (self.kbtu, self.mall):
+            ParkingSpot.objects.bulk_create(ParkingSpot(parking=p, number=str(i)) for i in range(1, 4))
+
+    def test_sensor_parking_shows_spot_plan(self):
+        from .services import has_sensors
+        self.assertTrue(has_sensors(self.kbtu))
+        self.assertFalse(has_sensors(self.mall))
+        self.assertContains(self.client.get(self.kbtu.get_absolute_url()), 'id="spots"')
+        page = self.client.get(self.mall.get_absolute_url())
+        self.assertNotContains(page, 'id="spots"')
+        self.assertContains(page, 'id="free-count"')
+        self.assertTrue(self.client.get(reverse("api:parking", args=[self.kbtu.pk])).json()["sensors"])
+
+    @override_settings(SENSOR_PARKING_KEYWORDS=["Mall"])
+    def test_sensor_list_is_configurable(self):
+        self.assertContains(self.client.get(self.mall.get_absolute_url()), 'id="spots"')
+
+
+class LiveSimulationTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        district = District.objects.create(name="Medeu")
+        parking = Parking.objects.create(name="Mall", district=district, address="A", latitude=43.2,
+                                         longitude=76.9, parking_type="MALL")
+        ParkingSpot.objects.bulk_create(ParkingSpot(parking=parking, number=str(i)) for i in range(1, 41))
+
+    def test_off_by_default(self):
+        from .simulation import maybe_simulate
+        self.assertFalse(maybe_simulate())
+
+    @override_settings(LIVE_SIMULATION_SECONDS=60)
+    def test_steps_during_requests_at_most_once_per_interval(self):
+        from apps.analytics.models import OccupancySnapshot
+        from .simulation import maybe_simulate
+        self.assertTrue(maybe_simulate())
+        self.assertFalse(maybe_simulate())  # too early for the next step
+        self.assertEqual(OccupancySnapshot.objects.count(), 1)
+        self.assertEqual(self.client.get(reverse("api:parkings")).status_code, 200)
 
 
 class MapAndSearchUxTests(TestCase):
@@ -195,7 +282,7 @@ class MapAndSearchUxTests(TestCase):
 
         driver = User.objects.get(username="driver")
         parking = Parking.objects.get(name="Medeu — sports complex parking")
-        reserve_spot(driver, parking, 1)
+        reserve_spot(driver, parking)
         self.client.force_login(driver)
         self.assertIn(parking, self.client.get(reverse("home")).context["recent"])
 

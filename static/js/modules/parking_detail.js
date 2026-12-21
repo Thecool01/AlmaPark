@@ -3,23 +3,45 @@
   const grid = document.getElementById('spots');
   if (grid) {
     const canReport = grid.dataset.canReport === '1';
+    const canReserve = grid.dataset.canReserve === '1';
     const form = document.getElementById('report-form');
     const icons = { DISABLED: ' ♿', EV: ' ⚡', REGULAR: '' };
+    let selectedId = null; // the spot the driver pressed; kept across the 3-second refresh
+
+    // Driver chose a spot: fill the reservation form with exactly this spot.
+    function selectForReservation(s) {
+      const reserveForm = document.getElementById('reserve-form');
+      if (!reserveForm) return;
+      const free = s.state === 'free';
+      reserveForm.querySelector('input[name="spot_id"]').value = free ? s.id : '';
+      document.getElementById('reserve-number').textContent = s.number;
+      document.getElementById('reserve-type').textContent = (icons[s.type] || '').trim();
+      document.getElementById('reserve-selected').hidden = false;
+      document.getElementById('reserve-disabled-note').hidden = s.type !== 'DISABLED';
+      document.getElementById('reserve-button').disabled = !free;
+      const hint = document.getElementById('reserve-hint');
+      if (hint) hint.hidden = free;
+    }
 
     function render(spots) {
       grid.replaceChildren();
       for (const s of spots) {
         const el = document.createElement(canReport ? 'button' : 'div');
-        el.className = `spot ${s.state}`;
+        el.className = `spot ${s.state}` + (s.id === selectedId ? ' selected' : '');
         el.textContent = s.number + (icons[s.type] || '');
         if (canReport) {
           el.type = 'button';
           el.addEventListener('click', () => {
+            selectedId = s.id;
+            for (const other of grid.querySelectorAll('.spot.selected')) other.classList.remove('selected');
+            el.classList.add('selected');
             form.action = grid.dataset.reportUrl.replace('/0/', `/${s.id}/`);
             document.getElementById('report-number').textContent = s.number;
             form.hidden = false;
+            if (canReserve) selectForReservation(s);
           });
         }
+        if (s.id === selectedId && canReserve) selectForReservation(s); // state may change while selected
         grid.appendChild(el);
       }
     }
@@ -35,6 +57,17 @@
     }
     load();
     setInterval(load, 3000);
+  }
+
+  // Barrier-counter parkings: only the number of free spots is refreshed.
+  const counter = document.getElementById('free-count');
+  if (!grid && counter && counter.dataset.apiUrl) {
+    setInterval(async () => {
+      try {
+        const res = await fetch(counter.dataset.apiUrl, { headers: { Accept: 'application/json' } });
+        if (res.ok) counter.textContent = (await res.json()).free;
+      } catch (e) { /* keep last value */ }
+    }, 5000);
   }
 
   const chartEl = document.getElementById('profile-chart');

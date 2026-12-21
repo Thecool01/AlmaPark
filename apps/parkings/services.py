@@ -115,6 +115,12 @@ def set_spot_status(spot, is_occupied, source, user=None):
     spot.save(update_fields=["is_occupied", "updated_at"])
     StatusReport.objects.create(spot=spot, user=user, is_occupied=is_occupied, source=source)
 
+    if is_occupied:
+        # A booking ends when its spot becomes occupied (see reservations.services).
+        from apps.reservations.services import close_on_occupied
+
+        close_on_occupied(spot, user)
+
     if user is not None and source == StatusReport.Source.DRIVER:
         get_user_model().objects.filter(pk=user.pk).update(points=F("points") + POINTS_PER_REPORT)
 
@@ -155,6 +161,53 @@ def set_free_count(parking, target_free, user):
     for spot in to_change:
         set_spot_status(spot, diff < 0, StatusReport.Source.OPERATOR, user)
     return target_free
+
+
+class CapacityError(Exception):
+    pass
+
+
+@transaction.atomic
+def set_capacity(parking, total, disabled=0, ev=0):
+    """Make the parking have `total` spots, of them `disabled` and `ev` special ones.
+
+    Missing spots are added with the next numbers. Extra spots are removed starting
+    with free ones with the highest numbers; spots booked by a driver are never removed.
+    Returns (added, removed)."""
+    spots = list(ParkingSpot.objects.select_for_update().filter(parking=parking))
+    reserved = reserved_spot_ids([parking.pk])
+    targets = {ParkingSpot.SpotType.DISABLED: disabled, ParkingSpot.SpotType.EV: ev,
+               ParkingSpot.SpotType.REGULAR: total - disabled - ev}
+
+    def number(s):
+        return int(s.number) if s.number.isdigit() else 0
+
+    to_delete, to_add = [], []
+    for spot_type, target in targets.items():
+        current = [s for s in spots if s.spot_type == spot_type]
+        if len(current) > target:
+            # free first, then occupied; highest numbers first; never reserved
+            removable = sorted((s for s in current if s.id not in reserved),
+                               key=lambda s: (s.is_occupied, -number(s)))
+            need = len(current) - target
+            if len(removable) < need:
+                raise CapacityError(_("Some spots are reserved by drivers right now. Try again in 15 minutes."))
+            to_delete += removable[:need]
+        else:
+            to_add += [spot_type] * (target - len(current))
+    ParkingSpot.objects.filter(pk__in=[s.pk for s in to_delete]).delete()
+    next_number = max((number(s) for s in spots), default=0) + 1
+    ParkingSpot.objects.bulk_create(ParkingSpot(parking=parking, number=str(next_number + i), spot_type=t)
+                                    for i, t in enumerate(to_add))
+    return len(to_add), len(to_delete)
+
+
+def has_sensors(parking):
+    """Pilot parkings with a sensor on every spot (settings.SENSOR_PARKING_KEYWORDS)."""
+    from django.conf import settings
+
+    name = parking.name.lower()
+    return any(word.lower() in name for word in settings.SENSOR_PARKING_KEYWORDS)
 
 
 # --- Covered parkings -------------------------------------------------------
