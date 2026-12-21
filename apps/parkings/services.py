@@ -160,7 +160,7 @@ def set_free_count(parking, target_free, user):
 # --- Covered parkings -------------------------------------------------------
 # The data model has no "covered" attribute (ER unchanged), so covered car parks
 # are recognised by the type of facility in their name, as written in the seed data.
-COVERED_KEYWORDS = ("underground", "multi-storey", "multi-level", "rooftop", "подзем", "многоуров", "крыт")
+COVERED_KEYWORDS = ("underground", "multi-storey", "multi-level", "covered", "подзем", "многоуров", "крыт")
 
 
 def covered_q():

@@ -4,9 +4,11 @@ Usage:
     python manage.py seed_demo            # idempotent: safe to run again
     python manage.py seed_demo --reset    # delete parkings and their history first
 
-Locations are real car parks in Almaty taken from OpenStreetMap on 21 Dec 2026
-(34 lots around 16 places; the OSM object is noted next to each row). Spot counts (mostly estimated from lot area), prices,
-opening hours and occupancy are demo values, not real-time city data. The operator
+Locations are real car parks in Almaty taken from 2GIS on 21 Dec 2026 (35 car parks
+around 16 places; the 2GIS card id, or OSM object for Esentai Tower, is noted next to each row).
+Prices per hour and capacities come from 2GIS where listed; missing ones are demo values.
+Covered car parks carry "covered", "underground" or "multi-storey" in their name: the
+"Covered" filter relies on it because the data model has no such field. Occupancy is simulated, not real-time city data. The operator
 column links parkings to the demo accounts for the operator cabinet, not to real companies.
 """
 import random
@@ -27,40 +29,41 @@ DISTRICTS = ["Alatau", "Almaly", "Auezov", "Bostandyk", "Medeu", "Nauryzbay", "T
 
 # name, address, district, lat, lng, type, demo price per hour (KZT), hours, spots, demo operator login
 PARKINGS = [
-    ("Dostyk Plaza — rooftop/multi-storey car park", "Bekturov St (behind Dostyk Plaza, Zholdasbekov St 111)", "Medeu", 43.232663, 76.956966, "MALL", 300, "10:00-22:00", 300, "operator"),  # way/367827550
-    ("Esentai Mall — underground car park", "Al-Farabi Ave 77/8 (Esentai Square)", "Bostandyk", 43.218533, 76.927368, "MALL", 400, "10:00-22:00", 400, "operator"),  # way/1458250238
-    ("Esentai Mall — surface lot (Al-Farabi side)", "Al-Farabi Ave, east of Esentai Mall", "Bostandyk", 43.217818, 76.929651, "MALL", 400, "10:00-22:00", 195, "operator"),  # way/383342471
-    ("MEGA Alma-Ata — east lot (Rozybakiev St)", "Rozybakiev St 247A", "Bostandyk", 43.201938, 76.893245, "MALL", 200, "10:00-22:00", 180, None),  # way/428911109
-    ("MEGA Alma-Ata — south lot (Malakhov St)", "Malakhov St, south of MEGA Alma-Ata", "Bostandyk", 43.200203, 76.893550, "MALL", 200, "10:00-22:00", 270, None),  # way/428620731
-    ("MEGA Alma-Ata — underground (entrance Rozybakiev St)", "Rozybakiev St 247A, underground entrance", "Bostandyk", 43.201512, 76.893024, "MALL", 200, "10:00-22:00", 60, None),  # node/4276236482
-    ("MEGA Park — main lot", "Makatayev St 127/1", "Almaly", 43.264079, 76.927755, "MALL", 200, "10:00-22:00", 130, None),  # way/1241849791
-    ("MEGA Park — west lot", "Makatayev St, west of MEGA Park", "Almaly", 43.264131, 76.926482, "MALL", 200, "10:00-22:00", 200, None),  # way/1252764469
-    ("Moskva Metropolitan — lot (Abay/Altynsarin)", "Altynsarin Ave, north of Moskva mall (8th mkr 37/1)", "Auezov", 43.229281, 76.862116, "MALL", 150, "10:00-22:00", 40, None),  # relation/7192800
-    ("Asia Park — east lot (Sain St)", "Raiymbek Ave 514A, Sain St side", "Auezov", 43.243643, 76.837299, "MALL", 150, "10:00-22:00", 165, None),  # way/364490948
-    ("Asia Park — west lot", "Raiymbek Ave 514A, west side", "Auezov", 43.244167, 76.834040, "MALL", 150, "10:00-22:00", 110, None),  # way/359985103
-    ("Nurly Tau — Al-Farabi Ave lot", "Al-Farabi Ave 17 (Nurly Tau)", "Bostandyk", 43.228448, 76.946399, "BUSINESS", 500, "24/7", 200, None),  # way/479090120
-    ("Nurly Tau — Panfilov St lot", "Ivan Panfilov St, Nurly Tau complex", "Bostandyk", 43.229744, 76.947131, "BUSINESS", 500, "08:00-20:00", 170, None),  # way/1367933747
-    ("Nurly Tau — Pomerantsev St lot", "Pomerantsev St, Nurly Tau complex", "Bostandyk", 43.229702, 76.944910, "BUSINESS", 500, "08:00-20:00", 200, None),  # way/1367933735
-    ("Esentai Tower — Al-Farabi lot", "Al-Farabi Ave 77/7", "Bostandyk", 43.218710, 76.930669, "BUSINESS", 600, "08:00-20:00", 30, None),  # way/1378339138
-    ("Almaty Towers — south lot (Satpaev/Baizakov)", "Baizakov St 280", "Bostandyk", 43.237476, 76.914461, "BUSINESS", 400, "08:00-20:00", 70, None),  # way/377728034
-    ("Almaty Towers — north lot (Baizakov St)", "Baizakov St, north of Almaty Towers", "Bostandyk", 43.238535, 76.913691, "BUSINESS", 400, "08:00-20:00", 205, None),  # way/97519208
-    ("KBTU — Kazybek Bi St lot", "Kazybek Bi St (KBTU, Tole Bi 59)", "Almaly", 43.256529, 76.943215, "BUSINESS", 0, "08:00-21:00", 175, "operator2"),  # way/1458055616
-    ("KBTU — Abylai Khan Ave lot", "Kazybek Bi St / Abylai Khan Ave corner", "Almaly", 43.255529, 76.942340, "BUSINESS", 0, "08:00-21:00", 95, "operator2"),  # way/1458055628
-    ("Republic Square — Satpaev St lot", "Satpaev St, west of Republic Square", "Bostandyk", 43.238447, 76.939971, "STREET", 150, "24/7", 65, None),  # way/238354791
-    ("Republic Square — Zheltoksan St south", "Zheltoksan St, south part", "Bostandyk", 43.236132, 76.941111, "STREET", 150, "24/7", 25, None),  # way/1536413802
-    ("Republic Square — Zheltoksan St north", "Zheltoksan St, north part", "Bostandyk", 43.239024, 76.942291, "STREET", 150, "24/7", 20, None),  # way/1457790114
-    ("Panfilov Park — north (Gogol St)", "Gogol St, north edge of the park", "Medeu", 43.260265, 76.953851, "STREET", 150, "24/7", 15, None),  # way/307457340
-    ("Panfilov Park — east (Zenkov St)", "Zenkov St, east edge of the park", "Medeu", 43.257669, 76.956818, "STREET", 150, "24/7", 15, None),  # way/1458041604
-    ("Panfilov Park — south (Kazybek Bi St)", "Kazybek Bi St, south-east corner of the park", "Medeu", 43.256698, 76.955859, "STREET", 150, "24/7", 15, None),  # way/1320017098
-    ("Panfilov Park — west (Aiteke Bi St)", "Aiteke Bi St, west of the park", "Medeu", 43.258621, 76.948671, "STREET", 150, "24/7", 55, None),  # way/1460207997
-    ("Arbat — Zhibek Zholy lot", "Zhibek Zholy Ave at Nazarbayev Ave (Arbat)", "Almaly", 43.261846, 76.946625, "STREET", 200, "24/7", 30, None),  # way/1316841639
-    ("Arbat — Alimzhanov St lot", "Alimzhanov St, west end of Arbat", "Almaly", 43.262796, 76.941460, "STREET", 200, "24/7", 25, None),  # way/1250666352
-    ("Green Bazaar — multi-storey car park", "Makatayev St 45/1 (Nusupbekov St)", "Medeu", 43.265370, 76.955619, "STREET", 150, "07:00-19:00", 420, None),  # way/1460109518
-    ("Green Bazaar — Zenkov St lot", "Zenkov St, south of Green Bazaar", "Medeu", 43.263575, 76.956181, "STREET", 150, "24/7", 150, None),  # way/1463690996
-    ("Green Bazaar — Pushkin St paid parking", "Pushkin St, west of Green Bazaar", "Medeu", 43.265339, 76.952355, "STREET", 150, "24/7", 70, None),  # way/1427512048
-    ("Almaty-2 — station forecourt", "Abylai Khan Ave 1 (station square)", "Zhetysu", 43.273265, 76.938953, "STREET", 200, "24/7", 15, None),  # way/1248266556
-    ("Almaty-2 — multi-storey car park", "Abylai Khan Ave 3A", "Zhetysu", 43.272927, 76.937824, "STREET", 200, "24/7", 220, None),  # way/142742558
-    ("Medeu — main lot", "Kerey-Zhanibek Khandar St 465", "Medeu", 43.159036, 77.057580, "STREET", 500, "24/7", 220, None),  # way/171504573
+    ("Dostyk Plaza — underground parking", "Samal-2 microdistrict, 111", "Medeu", 43.232612, 76.956927, "MALL", 500, "24/7", 500, "operator"),  # 2gis 70000001054953214
+    ("Dostyk Plaza — outdoor/rooftop parking", "Zholdasbekov St 111", "Medeu", 43.232729, 76.956713, "MALL", 500, "10:00-22:00", 300, "operator"),  # 2gis 70000001054917623
+    ("Esentai Mall — covered parking (Esentai complex)", "Al-Farabi Ave 77/8", "Bostandyk", 43.217999, 76.927590, "MALL", 700, "24/7", 710, "operator"),  # 2gis 70000001054952754
+    ("MEGA Alma-Ata — east lot", "Rozybakiev St 247A", "Bostandyk", 43.202048, 76.893458, "MALL", 600, "24/7", 105, None),  # 2gis 70000001057445211
+    ("MEGA Alma-Ata — south lot", "Rozybakiev St 247A, south side", "Bostandyk", 43.200290, 76.893531, "MALL", 600, "10:00-22:00", 297, None),  # 2gis 70000001057445227
+    ("MEGA Alma-Ata — north lot", "Rozybakiev St 247A, north side", "Bostandyk", 43.203365, 76.893662, "MALL", 600, "24/7", 341, None),  # 2gis 70000001054848383
+    ("MEGA Alma-Ata — covered parking at Rozybakiev 263", "Rozybakiev St 263", "Bostandyk", 43.201569, 76.892161, "MALL", 200, "10:00-22:00", 542, None),  # 2gis 9430468281761864
+    ("MEGA Alma-Ata — parking at Rozybakiev 247a (west)", "Rozybakiev St 247a", "Bostandyk", 43.203207, 76.891661, "MALL", 200, "10:00-22:00", 497, None),  # 2gis 9430468281761801
+    ("MEGA Park — covered parking", "Seifullin Ave 483", "Almaly", 43.263989, 76.929636, "MALL", 500, "10:00-22:00", 665, None),  # 2gis 70000001091227001
+    ("MEGA Park — north lot", "Makatayev St 127/1, north side", "Almaly", 43.264952, 76.929322, "MALL", 500, "24/7", 91, None),  # 2gis 70000001057444345
+    ("MEGA Park — south lot (Makatayev St)", "Makatayev St 127/1, south side", "Almaly", 43.263121, 76.928687, "MALL", 500, "10:00-22:00", 45, None),  # 2gis 70000001057444351
+    ("Moskva Metropolitan — covered mall parking", "8th microdistrict 37/1", "Auezov", 43.228414, 76.864907, "MALL", 150, "10:00-22:00", 40, None),  # 2gis 70000001057443666
+    ("Asia Park — Parqour parking", "Raiymbek Ave 514A", "Auezov", 43.243867, 76.837324, "MALL", 200, "24/7", 200, None),  # 2gis 70000001093671699
+    ("Nurly Tau — business centre parking", "Al-Farabi Ave 17 (Nurly Tau)", "Bostandyk", 43.232423, 76.945307, "BUSINESS", 300, "08:00-20:00", 300, None),  # 2gis 70000001110906180
+    ("Nurly Tau — Urban parking (Al-Farabi)", "Al-Farabi Ave, Nurly Tau", "Bostandyk", 43.228790, 76.945299, "BUSINESS", 400, "24/7", 500, None),  # 2gis 70000001116764598
+    ("Nurly Tau — Almaty Parking zone 4801", "Al-Farabi Ave, Nurly Tau", "Bostandyk", 43.228500, 76.946131, "BUSINESS", 200, "24/7", 166, None),  # 2gis 70000001097175310
+    ("Esentai Tower — Al-Farabi lot", "Al-Farabi Ave 77/7", "Bostandyk", 43.218710, 76.930669, "BUSINESS", 600, "08:00-20:00", 30, None),  # osm way/1378339138
+    ("Almaty Towers — business centre parking", "Baizakov St 280", "Bostandyk", 43.237438, 76.914413, "BUSINESS", 200, "24/7", 100, None),  # 2gis 70000001054917371
+    ("KBTU — Kazybek Bi St (zone 2006)", "Kazybek Bi St, KBTU", "Almaly", 43.256571, 76.942993, "BUSINESS", 200, "24/7", 50, "operator2"),  # 2gis 70000001110950799
+    ("KBTU — Abylai Khan Ave (zone 2006)", "Abylai Khan Ave, KBTU", "Almaly", 43.255548, 76.941307, "BUSINESS", 200, "24/7", 30, "operator2"),  # 2gis 70000001079823235
+    ("Republic Square — Satpaev St (zone 4005)", "Satpaev St, south of Republic Square", "Bostandyk", 43.236932, 76.944733, "STREET", 200, "24/7", 40, None),  # 2gis 70000001110950072
+    ("Republic Square — Satpaev/Zheltoksan (zone 4005)", "Satpaev St at Zheltoksan St", "Bostandyk", 43.236859, 76.943186, "STREET", 200, "24/7", 15, None),  # 2gis 70000001057445392
+    ("Panfilov Park — north (Gogol St)", "Gogol St, north edge of the park", "Medeu", 43.260310, 76.951251, "STREET", 200, "24/7", 28, None),  # 2gis 70000001105077080
+    ("Panfilov Park — east (Zenkov St)", "Zenkov St, east edge of the park", "Medeu", 43.257236, 76.956058, "STREET", 200, "24/7", 10, None),  # 2gis 70000001110958627
+    ("Panfilov Park — south (Kazybek Bi St)", "Kazybek Bi St, south edge of the park", "Medeu", 43.257176, 76.953360, "STREET", 200, "24/7", 50, None),  # 2gis 70000001092446054
+    ("Panfilov Park — west", "West edge of the park", "Medeu", 43.259213, 76.949528, "STREET", 200, "24/7", 15, None),  # 2gis 70000001110950774
+    ("Panfilov Park — covered garage (Valikhanov 49)", "Valikhanov St 49", "Medeu", 43.261635, 76.950650, "STREET", 150, "24/7", 200, None),  # 2gis 9429940001288516
+    ("Arbat — Zhibek Zholy (zone 2047)", "Zhibek Zholy Ave, Arbat", "Almaly", 43.263249, 76.943805, "STREET", 200, "24/7", 50, None),  # 2gis 70000001057442384
+    ("Arbat — east end (zone 6058)", "Arbat, Nazarbayev Ave side", "Almaly", 43.261481, 76.947494, "STREET", 100, "24/7", 40, None),  # 2gis 70000001110949043
+    ("Green Bazaar — covered parking", "Makatayev St 45/1", "Medeu", 43.265403, 76.955673, "STREET", 500, "24/7", 60, None),  # 2gis 70000001115664894
+    ("Green Bazaar — parking Zhibek Zholy 53", "Zhibek Zholy Ave 53", "Medeu", 43.264421, 76.954757, "STREET", 100, "24/7", 400, None),  # 2gis 70000001057442529
+    ("Green Bazaar — zone 6547", "Zenkov St, Green Bazaar", "Medeu", 43.264070, 76.955971, "STREET", 200, "24/7", 30, None),  # 2gis 70000001057443216
+    ("Almaty-2 — Altyn-Taraz covered parking", "Abylai Khan Ave 3", "Zhetysu", 43.272874, 76.938395, "STREET", 100, "24/7", 500, None),  # 2gis 70000001057445380
+    ("Almaty-2 — station square (zone 5033)", "Abylai Khan Ave, Almaty-2 station", "Zhetysu", 43.273268, 76.937120, "STREET", 200, "24/7", 15, None),  # 2gis 70000001057445547
+    ("Medeu — sports complex parking", "Kerey-Zhanibek Khandar St 465", "Medeu", 43.159184, 77.058220, "STREET", 500, "24/7", 185, None),  # 2gis 70000001057443479
 ]
 
 # username, role, first name, language
@@ -158,9 +161,9 @@ class Command(BaseCommand):
                     Review.objects.create(user=driver, parking=parking, rating=rating, comment=comment)
 
         driver = users["driver"]
-        for parking in Parking.objects.filter(name__in=["Dostyk Plaza — rooftop/multi-storey car park",
-                                                      "KBTU — Kazybek Bi St lot",
-                                                      "Esentai Mall — underground car park"]):
+        for parking in Parking.objects.filter(name__in=["Dostyk Plaza — underground parking",
+                                                      "KBTU — Kazybek Bi St (zone 2006)",
+                                                      "Esentai Mall — covered parking (Esentai complex)"]):
             Favorite.objects.get_or_create(user=driver, parking=parking)
         if not driver.notifications.exists():
             Notification.objects.create(user=driver, message="Welcome to AlmaPark! Add parkings to favourites "
