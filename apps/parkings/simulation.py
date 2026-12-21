@@ -13,6 +13,7 @@ import time
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 from django.utils import timezone
 
 from apps.analytics.occupancy import expected_occupancy
@@ -25,6 +26,7 @@ LAST_SNAPSHOT_KEY = "almapark:simulation:last-snapshot"
 SNAPSHOT_EVERY_SECONDS = 600
 
 
+@transaction.atomic  # one commit per step: SQLite on network storage (PythonAnywhere) is slow per commit
 def step(rush=False, catch_up=False):
     """Move every parking a little toward its expected occupancy. Returns the number of changes.
 
@@ -55,6 +57,7 @@ def step(rush=False, catch_up=False):
     return changes
 
 
+@transaction.atomic
 def take_snapshots():
     from apps.analytics.services import take_snapshot
 

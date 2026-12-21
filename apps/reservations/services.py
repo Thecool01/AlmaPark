@@ -28,8 +28,11 @@ class ReservationError(Exception):
 
 def expire_reservations():
     """No-shows: ACTIVE bookings whose 15 minutes are over are cancelled. Returns the number updated."""
-    return Reservation.objects.filter(status=Reservation.Status.ACTIVE, end_time__lte=timezone.now()) \
-        .update(status=Reservation.Status.CANCELLED)
+    expired = Reservation.objects.filter(status=Reservation.Status.ACTIVE, end_time__lte=timezone.now())
+    # Read first: an UPDATE would lock the SQLite database on every map refresh even when nothing expired.
+    if not expired.exists():
+        return 0
+    return expired.update(status=Reservation.Status.CANCELLED)
 
 
 def missed_today(user):

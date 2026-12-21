@@ -10,8 +10,11 @@
   const resultsBlock = document.getElementById('results-block');
   const recentBlock = document.getElementById('recent-block');
   const map = L.map('map').setView([43.238, 76.92], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // OSM tile policy requires a Referer; the site's global policy is same-origin,
+  // so tiles send only the site origin (no paths or query strings).
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
+    referrerPolicy: 'strict-origin-when-cross-origin',
   }).addTo(map);
   const markers = {};
 
