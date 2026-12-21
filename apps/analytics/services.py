@@ -20,11 +20,12 @@ def hourly_profile(parking, days=14):
     """Average occupancy (%) for each hour 0..23 over the last `days` days."""
     since = timezone.now() - timedelta(days=days)
     sums, counts = defaultdict(float), defaultdict(int)
-    snapshots = parking.snapshots.filter(timestamp__gte=since).only("timestamp", "free_spots", "total_spots")
-    for snap in snapshots:
-        if snap.total_spots:
-            hour = timezone.localtime(snap.timestamp).hour
-            sums[hour] += 100 * (snap.total_spots - snap.free_spots) / snap.total_spots
+    # Plain tuples in one query (model instances here caused one extra query per row).
+    rows = parking.snapshots.filter(timestamp__gte=since).values_list("timestamp", "free_spots", "total_spots")
+    for timestamp, free_spots, total_spots in rows:
+        if total_spots:
+            hour = timezone.localtime(timestamp).hour
+            sums[hour] += 100 * (total_spots - free_spots) / total_spots
             counts[hour] += 1
     return [round(sums[h] / counts[h]) if counts[h] else 0 for h in range(24)]
 
