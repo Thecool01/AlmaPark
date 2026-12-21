@@ -77,7 +77,8 @@ def spot_states(parking):
     return states
 
 
-def _notify_favorites(parking):
+def notify_favorites(parking):
+    """Tell drivers who saved this parking that a spot is free again."""
     from apps.engagement.models import Favorite, Notification
 
     notifications = []
@@ -125,7 +126,7 @@ def set_spot_status(spot, is_occupied, source, user=None):
         get_user_model().objects.filter(pk=user.pk).update(points=F("points") + POINTS_PER_REPORT)
 
     if free_before == 0 and not is_occupied:
-        _notify_favorites(parking)
+        notify_favorites(parking)
     return True
 
 
