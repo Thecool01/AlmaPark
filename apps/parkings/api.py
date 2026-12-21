@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET
 from apps.reservations.services import expire_reservations
 
 from .models import Parking
-from .services import attach_counts, spot_states
+from .services import attach_counts, is_covered, spot_states
 from .views import filter_parkings
 
 
@@ -20,6 +20,7 @@ def _parking_json(p):
         "total": p.total, "free": p.free, "occupied": p.occupied, "reserved": p.reserved,
         "rating": round(p.rating, 1) if getattr(p, "rating", None) else None,
         "url": p.get_absolute_url(),
+        "covered": is_covered(p),
     }
 
 

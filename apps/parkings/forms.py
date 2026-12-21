@@ -17,6 +17,7 @@ class ParkingFilterForm(forms.Form):
                                      choices=[("", _("All types"))] + list(Parking.Type.choices))
     max_price = forms.IntegerField(label=_("Max price, ₸/hour"), min_value=0, max_value=100000, required=False)
     only_free = forms.BooleanField(label=_("Only with free spots"), required=False)
+    covered = forms.BooleanField(label=_("Covered parking (underground / multi-storey)"), required=False)
     has_ev = forms.BooleanField(label=_("EV charging"), required=False)
     has_disabled = forms.BooleanField(label=_("Spots for disabled drivers"), required=False)
     sort = forms.ChoiceField(label=_("Sort"), choices=SORT_CHOICES, required=False)

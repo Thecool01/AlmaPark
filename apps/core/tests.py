@@ -15,21 +15,21 @@ class CoreTests(TestCase):
 
     def test_russian_home(self):
         response = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="ru")
-        self.assertContains(response, "Свободные парковки в Алматы")
+        self.assertContains(response, "Недавние парковки")
 
     def test_kazakh_home(self):
         response = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="kk")
-        self.assertContains(response, "Алматыдағы бос тұрақтар")
+        self.assertContains(response, "Соңғы тұрақтар")
 
     def test_language_switch(self):
         response = self.client.post(reverse("set_language"), {"language": "ru", "next": "/"})
         self.assertRedirects(response, "/")
-        self.assertContains(self.client.get("/"), "Свободные парковки в Алматы")
+        self.assertContains(self.client.get("/"), "Недавние парковки")
 
     def test_user_preferred_language_is_used(self):
         user = User.objects.create_user("kz", password="Local!Test8274", preferred_language="kk")
         self.client.force_login(user)
-        self.assertContains(self.client.get("/"), "Алматыдағы бос тұрақтар")
+        self.assertContains(self.client.get("/"), "Соңғы тұрақтар")
 
     def test_security_headers(self):
         response = self.client.get(reverse("home"))

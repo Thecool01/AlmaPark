@@ -15,7 +15,7 @@
       <a class="brand" href="{% url 'home' %}"><span class="logo">P</span> AlmaPark</a>
       <div class="nav-links">
         <a href="{% url 'home' %}">{% trans 'Map' %}</a>
-        <a href="{% url 'parkings:list' %}">{% trans 'Parkings' %}</a>
+        <a href="{% url 'parkings:list' %}">{% trans 'Search' %}</a>
         <a href="{% url 'analytics:dashboard' %}">{% trans 'Analytics' %}</a>
         {% if user.is_authenticated %}
           {% if user.is_driver %}<a href="{% url 'reservations:list' %}">{% trans 'My reservations' %}</a>{% endif %}

@@ -70,6 +70,9 @@ msgstr "Барлық аудандар"
 msgid "All favourites"
 msgstr "Барлық таңдаулылар"
 
+msgid "All parkings in the city"
+msgstr "Қаладағы барлық тұрақтар"
+
 msgid "All types"
 msgstr "Барлық түрлері"
 
@@ -125,6 +128,12 @@ msgstr "Орынның мәртебесін белгілеп, 5 ұпай алу 
 msgid "Completed"
 msgstr "Аяқталды"
 
+msgid "Covered"
+msgstr "Жабық"
+
+msgid "Covered parking (underground / multi-storey)"
+msgstr "Жабық тұрақтар (жерасты / көп деңгейлі)"
+
 msgid "Create account"
 msgstr "Аккаунт жасау"
 
@@ -179,9 +188,6 @@ msgstr "Бос"
 msgid "Free of charge"
 msgstr "Тегін"
 
-msgid "Free parking in Almaty"
-msgstr "Алматыдағы бос тұрақтар"
-
 msgid "Free spaces"
 msgstr "Бос орындар"
 
@@ -203,8 +209,14 @@ msgstr "Таңдаулыларда"
 msgid "Invalid report."
 msgstr "Есеп қате."
 
+msgid "Label: price per hour · free spots now"
+msgstr "Белгі: сағаттық баға · қазір бос орындар"
+
 msgid "Latest status updates"
 msgstr "Соңғы мәртебе жаңартулары"
+
+msgid "Load"
+msgstr "Толуы"
 
 msgid "Main navigation"
 msgstr "Негізгі навигация"
@@ -223,6 +235,9 @@ msgstr "Ең жоғары баға, ₸/сағ"
 
 msgid "Most free spots"
 msgstr "Бос орыны көп"
+
+msgid "My parkings"
+msgstr "Менің тұрақтарым"
 
 msgid "My reservations"
 msgstr "Менің брондауларым"
@@ -293,6 +308,13 @@ msgstr "Тұрақ деректері сақталды."
 msgid "Parkings"
 msgstr "Тұрақтар"
 
+msgid ""
+"Parkings you open or reserve will appear here. Use the search or tap a price"
+" label on the map."
+msgstr ""
+"Мұнда сіз ашқан немесе брондаған тұрақтар шығады. Іздеуді пайдаланыңыз "
+"немесе картадағы баға белгісін басыңыз."
+
 msgid "Points"
 msgstr "Ұпайлар"
 
@@ -313,6 +335,9 @@ msgstr "Баға"
 
 msgid "Real Almaty locations, simulated occupancy for the demo"
 msgstr "Алматының нақты тұрақтары, толуы демо үшін модельденеді"
+
+msgid "Recent parkings"
+msgstr "Соңғы тұрақтар"
 
 msgid "Regular"
 msgstr "Қарапайым"
@@ -352,6 +377,12 @@ msgstr "Іздеу"
 
 msgid "Search parking, address or district"
 msgstr "Тұрақ, мекенжай немесе аудан бойынша іздеу"
+
+msgid "Search parkings"
+msgstr "Тұрақтарды іздеу"
+
+msgid "Search results"
+msgstr "Іздеу нәтижелері"
 
 msgid "Send review"
 msgstr "Пікір жіберу"
@@ -439,11 +470,17 @@ msgstr "Бұл орынды жаңа ғана басқа біреу бронда
 msgid "Time"
 msgstr "Уақыт"
 
+msgid "Too many failed attempts. Try again in 5 minutes."
+msgstr "Сәтсіз әрекеттер тым көп. 5 минуттан кейін қайталаңыз."
+
 msgid "Too many reports in the last hour. Please try again later."
 msgstr "Соңғы сағатта есептер тым көп. Кейінірек қайталаңыз."
 
 msgid "Type"
 msgstr "Түрі"
+
+msgid "Type a name, address or district, or choose filters."
+msgstr "Атауын, мекенжайын немесе ауданын енгізіңіз не сүзгілерді таңдаңыз."
 
 msgid "Typical occupancy by hour"
 msgstr "Сағат бойынша әдеттегі толуы"
@@ -453,9 +490,6 @@ msgstr "Аяқталуы"
 
 msgid "Update occupancy"
 msgstr "Толуды жаңарту"
-
-msgid "Updates every 5 seconds"
-msgstr "Әр 5 секунд сайын жаңартылады"
 
 msgid "User"
 msgstr "Пайдаланушы"
@@ -656,5 +690,5 @@ msgstr "пайдаланушы"
 msgid "what do you see?"
 msgstr "не көріп тұрсыз?"
 
-msgid "₸/hour"
+msgid "₸/h"
 msgstr "₸/сағ"

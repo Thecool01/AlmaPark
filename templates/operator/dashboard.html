@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block title %}{% trans 'Operator cabinet' %} | AlmaPark{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <h1>{% trans 'Operator cabinet' %}</h1>
+<h2>{% trans 'My parkings' %}</h2>
 {% if not parkings %}<p class="notice">{% trans 'No parkings are assigned to you yet. Ask an administrator.' %}</p>{% endif %}
 <div class="cards">
   {% for p in parkings %}
@@ -14,6 +16,30 @@
   </article>
   {% endfor %}
 </div>
+
+<section class="card">
+  <h2>{% trans 'All parkings in the city' %}</h2>
+  <div id="map" class="map map-small" data-mode="operator"
+       data-api-url="{% url 'api:parkings' %}"
+       data-label-free="{% trans 'free' %}" data-label-of="{% trans 'of' %}"
+       data-label-open="{% trans 'Open' %}" data-label-hour="{% trans '₸/h' %}"
+       data-label-no-charge="{% trans 'Free of charge' %}" data-label-covered="{% trans 'Covered' %}"
+       data-label-nothing="{% trans 'No parkings found.' %}"></div>
+  <table class="table">
+    <thead><tr><th>{% trans 'Parking' %}</th><th>{% trans 'District' %}</th><th>{% trans 'Type' %}</th><th>{% trans 'Free' %}</th><th>{% trans 'Occupied' %}</th><th>{% trans 'Reserved' %}</th><th>{% trans 'Load' %}</th><th></th></tr></thead>
+    <tbody>
+    {% for p in all_parkings %}
+    <tr{% if p.is_mine %} class="mine"{% endif %}>
+      <td><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></td>
+      <td>{{ p.district.name }}</td><td>{{ p.get_parking_type_display }}</td>
+      <td>{{ p.free }} / {{ p.total }}</td><td>{{ p.occupied }}</td><td>{{ p.reserved }}</td><td>{{ p.percent_busy }}%</td>
+      <td>{% if p.is_mine %}<a href="{% url 'operator:parking' p.pk %}">{% trans 'Manage' %}</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
 <section class="card">
   <h2>{% trans 'Latest status updates' %}</h2>
   <table class="table"><thead><tr><th>{% trans 'Time' %}</th><th>{% trans 'Spot' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Source' %}</th><th>{% trans 'User' %}</th></tr></thead><tbody>
@@ -21,4 +47,8 @@
   {% empty %}<tr><td colspan="5">—</td></tr>{% endfor %}
   </tbody></table>
 </section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/modules/map.js' %}"></script>
 {% endblock %}

@@ -4,27 +4,44 @@
 {% block content %}
 <section class="map-layout">
   <aside class="map-sidebar card">
-    <h1 class="h-small">{% trans 'Free parking in Almaty' %}</h1>
-    <p class="muted">{% trans 'Updates every 5 seconds' %}</p>
-    <form id="map-filters" class="stack">
-      <input name="q" placeholder="{% trans 'Search parking, address or district' %}" maxlength="100">
-      <select name="district">
-        <option value="">{% trans 'All districts' %}</option>
-        {% for d in districts %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}
-      </select>
-      <select name="parking_type">
+    <form id="map-filters" class="stack" role="search">
+      <input name="q" type="search" placeholder="{% trans 'Search parking, address or district' %}" maxlength="100" aria-label="{% trans 'Search' %}">
+      <div class="chips">
+        <label class="chip"><input type="checkbox" name="only_free"> {% trans 'Only with free spots' %}</label>
+        <label class="chip"><input type="checkbox" name="covered"> {% trans 'Covered' %}</label>
+      </div>
+      <select name="parking_type" aria-label="{% trans 'Type' %}">
         <option value="">{% trans 'All types' %}</option>
         {% for value, label in parking_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
       </select>
-      <label><input type="checkbox" name="only_free"> {% trans 'Only with free spots' %}</label>
     </form>
-    <p class="legend"><span class="dot green"></span> &gt;30% {% trans 'free' %} <span class="dot yellow"></span> 10–30% <span class="dot red"></span> &lt;10%</p>
-    <div id="parking-list" class="parking-list" aria-live="polite"></div>
+
+    <section id="results-block" hidden>
+      <h2 class="h-small">{% trans 'Search results' %}</h2>
+      <div id="parking-list" class="parking-list" aria-live="polite"></div>
+    </section>
+
+    <section id="recent-block">
+      <h2 class="h-small">{% trans 'Recent parkings' %}</h2>
+      <div class="parking-list">
+        {% for p in recent %}
+        <a class="parking-item" href="{{ p.get_absolute_url }}">
+          <span>{{ p.name }}<br><small class="muted">{{ p.address }}</small></span>
+          <span class="free-badge {% if p.free == 0 %}red{% elif p.free < 5 %}yellow{% else %}green{% endif %}">{{ p.free }}</span>
+        </a>
+        {% empty %}
+        <p class="muted">{% trans 'Parkings you open or reserve will appear here. Use the search or tap a price label on the map.' %}</p>
+        {% endfor %}
+      </div>
+    </section>
+    <p class="legend">{% trans 'Label: price per hour · free spots now' %}</p>
   </aside>
-  <div id="map" class="map"
+  <div id="map" class="map" data-mode="driver"
        data-api-url="{% url 'api:parkings' %}"
        data-label-free="{% trans 'free' %}" data-label-of="{% trans 'of' %}"
-       data-label-open="{% trans 'Open' %}" data-label-hour="{% trans '₸/hour' %}"></div>
+       data-label-open="{% trans 'Open' %}" data-label-hour="{% trans '₸/h' %}"
+       data-label-no-charge="{% trans 'Free of charge' %}" data-label-covered="{% trans 'Covered' %}"
+       data-label-nothing="{% trans 'No parkings found.' %}"></div>
 </section>
 {% endblock %}
 {% block scripts %}

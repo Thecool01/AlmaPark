@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -63,3 +64,56 @@ class AccountTests(TestCase):
         self.assertTrue(user.is_staff)
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("admin:engagement_review_changelist")).status_code, 200)
+
+
+class LoginTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.password = "Local!Test8274"
+        self.driver = User.objects.create_user("driver", password=self.password)
+        self.operator = User.objects.create_user("operator", password=self.password, role=User.Role.OPERATOR)
+        self.admin = User.objects.create_superuser("admin", password=self.password)
+
+    def login(self, username, password=None, **extra):
+        return self.client.post(reverse("login") + extra.get("query", ""),
+                                {"username": username, "password": password or self.password})
+
+    def test_each_role_lands_on_its_page(self):
+        self.assertRedirects(self.login("driver"), reverse("home"), fetch_redirect_response=False)
+        self.client.logout()
+        self.assertRedirects(self.login("operator"), reverse("operator:dashboard"), fetch_redirect_response=False)
+        self.client.logout()
+        self.assertRedirects(self.login("admin"), reverse("admin:index"), fetch_redirect_response=False)
+
+    def test_next_parameter_wins(self):
+        response = self.login("driver", query="?next=/reservations/")
+        self.assertRedirects(response, "/reservations/", fetch_redirect_response=False)
+
+    def test_external_next_is_ignored(self):
+        response = self.login("driver", query="?next=https://evil.example/")
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+
+    def test_wrong_password(self):
+        response = self.login("driver", "wrong-password")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_lock_after_five_failures(self):
+        for _ in range(5):
+            self.login("driver", "wrong-password")
+        response = self.login("driver")  # correct password, but locked
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Too many failed attempts")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        cache.clear()
+        self.assertEqual(self.login("driver").status_code, 302)
+
+    def test_logout_requires_post(self):
+        self.client.force_login(self.driver)
+        self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
+        self.client.post(reverse("logout"))
+        self.assertRedirects(self.client.get(reverse("profile")), reverse("login") + "?next=/accounts/profile/")
+
+    def test_operator_has_no_reservations_page(self):
+        self.client.force_login(self.operator)
+        self.assertEqual(self.client.get(reverse("reservations:list")).status_code, 403)

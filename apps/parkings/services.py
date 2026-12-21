@@ -155,3 +155,46 @@ def set_free_count(parking, target_free, user):
     for spot in to_change:
         set_spot_status(spot, diff < 0, StatusReport.Source.OPERATOR, user)
     return target_free
+
+
+# --- Covered parkings -------------------------------------------------------
+# The data model has no "covered" attribute (ER unchanged), so covered car parks
+# are recognised by the type of facility in their name, as written in the seed data.
+COVERED_KEYWORDS = ("underground", "multi-storey", "multi-level", "rooftop", "подзем", "многоуров", "крыт")
+
+
+def covered_q():
+    from django.db.models import Q
+
+    query = Q()
+    for word in COVERED_KEYWORDS:
+        query |= Q(name__icontains=word)
+    return query
+
+
+def is_covered(parking):
+    name = parking.name.lower()
+    return any(word in name for word in COVERED_KEYWORDS)
+
+
+# --- Recently viewed parkings (stored in the session, no extra table) ------
+RECENT_SESSION_KEY = "recent_parkings"
+RECENT_LIMIT = 6
+
+
+def remember_parking(request, parking_id):
+    recent = [pk for pk in request.session.get(RECENT_SESSION_KEY, []) if pk != parking_id]
+    request.session[RECENT_SESSION_KEY] = ([parking_id] + recent)[:RECENT_LIMIT]
+
+
+def recent_parkings(request):
+    """Recently opened parkings, then parkings from the user's recent reservations."""
+    ids = list(request.session.get(RECENT_SESSION_KEY, []))
+    user = request.user
+    if user.is_authenticated and user.is_driver:
+        for pk in user.reservations.values_list("spot__parking_id", flat=True)[:10]:
+            if pk not in ids:
+                ids.append(pk)
+    ids = ids[:RECENT_LIMIT]
+    by_id = {p.pk: p for p in Parking.objects.filter(pk__in=ids).select_related("district")}
+    return attach_counts([by_id[pk] for pk in ids if pk in by_id])

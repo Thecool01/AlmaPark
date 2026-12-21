@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
 from .models import User
@@ -31,3 +31,27 @@ class ProfileForm(forms.ModelForm):
         if email and User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError(_("A user with this email already exists."))
         return email
+
+
+class LoginForm(AuthenticationForm):
+    """Login with a lock after too many failed attempts."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "locked": _("Too many failed attempts. Try again in 5 minutes."),
+    }
+
+    def clean(self):
+        from .security import is_locked, register_failure, reset_failures
+
+        username = self.data.get("username", "")
+        ip = self.request.META.get("REMOTE_ADDR", "") if self.request else ""
+        if is_locked(username, ip):
+            raise forms.ValidationError(self.error_messages["locked"], code="locked")
+        try:
+            cleaned = super().clean()
+        except forms.ValidationError:
+            register_failure(username, ip)
+            raise
+        reset_failures(username, ip)
+        return cleaned

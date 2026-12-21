@@ -2,7 +2,7 @@
 {% load static i18n %}
 {% block title %}{{ parking.name }} | AlmaPark{% endblock %}
 {% block content %}
-<a href="{% url 'parkings:list' %}">← {% trans 'Parkings' %}</a>
+<a href="{% url 'home' %}">← {% trans 'Back to the map' %}</a>
 <div class="title-row">
   <div>
     <h1>{{ parking.name }}</h1>

@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -12,6 +13,8 @@ from .services import ReservationError, cancel_reservation, complete_reservation
 
 @login_required
 def my_reservations(request):
+    if not request.user.is_driver:
+        raise PermissionDenied  # reservations are a driver feature
     expire_reservations()
     reservations = request.user.reservations.select_related("spot__parking")[:30]
     return render(request, "reservations/list.html", {"reservations": reservations})

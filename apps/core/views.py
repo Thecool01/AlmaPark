@@ -2,6 +2,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 
 from apps.parkings.models import District, Parking
+from apps.parkings.services import recent_parkings
 
 
 def home(request):
@@ -9,6 +10,7 @@ def home(request):
     return render(request, "core/home.html", {
         "districts": District.objects.all(),
         "parking_types": Parking.Type.choices,
+        "recent": recent_parkings(request),
     })
 
 

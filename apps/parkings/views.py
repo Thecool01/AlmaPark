@@ -15,8 +15,8 @@ from apps.reservations.forms import ReservationForm
 
 from .forms import AddSpotsForm, FreeCountForm, OperatorParkingForm, ParkingFilterForm, ReportForm
 from .models import District, Parking, ParkingSpot, StatusReport
-from .services import (ReportRejected, attach_counts, can_manage, managed_parkings, set_free_count,
-                       set_spot_status, spot_states)
+from .services import (ReportRejected, attach_counts, can_manage, covered_q, managed_parkings,
+                       remember_parking, set_free_count, set_spot_status, spot_states)
 
 
 def filter_parkings(params):
@@ -30,6 +30,8 @@ def filter_parkings(params):
         parkings = parkings.filter(Q(name__icontains=q) | Q(address__icontains=q) | Q(district__name__icontains=q))
     if data.get("district"):
         parkings = parkings.filter(district=data["district"])
+    if data.get("covered"):
+        parkings = parkings.filter(covered_q())
     if data.get("parking_type"):
         parkings = parkings.filter(parking_type=data["parking_type"])
     if data.get("max_price") is not None:
@@ -52,15 +54,22 @@ def filter_parkings(params):
 
 
 def parking_list(request):
+    """Search page. Drivers see results only after a search; operators/admins see the full list."""
     form, parkings, query = filter_parkings(request.GET)
+    show_all = request.user.is_authenticated and (request.user.is_operator or request.user.is_admin_role)
+    searched = any(value.strip() for value in request.GET.values())
+    if not (searched or show_all):
+        parkings = []
     districts = District.objects.filter(name__icontains=query) if query else District.objects.none()
     return render(request, "parkings/list.html", {
-        "form": form, "parkings": parkings, "districts": districts, "query": query})
+        "form": form, "parkings": parkings, "districts": districts, "query": query,
+        "searched": searched or show_all})
 
 
 def parking_detail(request, pk):
     parking = get_object_or_404(Parking.objects.select_related("district", "operator"), pk=pk)
     attach_counts([parking])
+    remember_parking(request, parking.pk)
     user = request.user
     return render(request, "parkings/detail.html", {
         "parking": parking,
@@ -123,7 +132,12 @@ def operator_dashboard(request):
     parkings = attach_counts(managed_parkings(request.user).select_related("district"))
     recent = (StatusReport.objects.filter(spot__parking__in=[p.pk for p in parkings])
               .select_related("spot__parking", "user")[:15])
-    return render(request, "operator/dashboard.html", {"parkings": parkings, "recent_reports": recent})
+    # Operators also see every parking in the city (map + full list) to compare load.
+    all_parkings = attach_counts(Parking.objects.select_related("district", "operator"))
+    for p in all_parkings:
+        p.is_mine = can_manage(request.user, p)
+    return render(request, "operator/dashboard.html", {
+        "parkings": parkings, "recent_reports": recent, "all_parkings": all_parkings})
 
 
 def _managed_parking(request, pk):

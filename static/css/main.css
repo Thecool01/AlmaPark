@@ -85,3 +85,19 @@ button.spot { cursor:pointer; width:100%; }
 .stats .big { font-size:30px; font-weight:750; margin:0; }
 textarea { border:1px solid #8fa0ad; border-radius:7px; font:inherit; padding:9px 12px; width:100%; }
 @media(max-width:900px) { .map-layout,.detail-grid { grid-template-columns:1fr; } .map { min-height:55vh; } }
+
+/* --- 2GIS-style price labels on the map --- */
+.price-pin-wrap { background:none; border:0; }
+.price-pin { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; background:#1a73e8; color:#fff; font:600 12px/1 system-ui,sans-serif; padding:4px 4px 4px 7px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.35); transform:translate(-50%,-50%); }
+.price-pin.compact { padding:3px; border-radius:50%; }
+.price-pin.compact .free { border-radius:50%; min-width:22px; }
+.price-pin.covered { background:#174ea6; }
+.price-pin .free { min-width:20px; text-align:center; border-radius:4px; padding:2px 5px; background:#fff; }
+.price-pin.green .free { color:#137333; } .price-pin.yellow .free { color:#a15c00; } .price-pin.red .free { color:#c5221f; }
+.free-badge.green { background:#198754; } .free-badge.yellow { background:#e0a800; } .free-badge.red { background:#dc3545; }
+.popup-free { font-weight:700; } .popup-free.green { color:#137333; } .popup-free.yellow { color:#a15c00; } .popup-free.red { color:#c5221f; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; }
+.chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:.9rem; cursor:pointer; background:#fff; }
+a.parking-item { text-decoration:none; color:var(--ink); }
+.map-small { min-height:420px; margin-bottom:16px; }
+tr.mine { background:#e8f2ef; }

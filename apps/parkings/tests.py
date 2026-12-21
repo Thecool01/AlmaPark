@@ -18,9 +18,11 @@ class SeedAndSearchTests(TestCase):
 
     def test_seed_is_idempotent(self):
         call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
-        self.assertEqual(Parking.objects.count(), 16)
+        self.assertEqual(Parking.objects.count(), 34)
         self.assertEqual(District.objects.count(), 8)
         self.assertEqual(User.objects.filter(username="operator", role=User.Role.OPERATOR).count(), 1)
+        self.assertEqual(Parking.objects.filter(operator__username="operator").count(), 3)
+        self.assertEqual(Parking.objects.filter(operator__username="operator2").count(), 2)
 
     def test_search_by_name_and_address(self):
         response = self.client.get(reverse("parkings:list"), {"q": "Esentai"})
@@ -36,14 +38,16 @@ class SeedAndSearchTests(TestCase):
     def test_filters(self):
         response = self.client.get(reverse("parkings:list"), {"parking_type": "BUSINESS", "max_price": 450})
         names = {p.name for p in response.context["parkings"]}
-        self.assertEqual(names, {"KBTU", "Almaty Towers BC"})
+        self.assertEqual(names, {"KBTU — Kazybek Bi St lot", "KBTU — Abylai Khan Ave lot",
+                                 "Almaty Towers — south lot (Satpaev/Baizakov)",
+                                 "Almaty Towers — north lot (Baizakov St)"})
 
     def test_invalid_filter_is_ignored(self):
         self.assertEqual(self.client.get(reverse("parkings:list"), {"max_price": "abc"}).status_code, 200)
 
     def test_detail(self):
-        parking = Parking.objects.get(name="KBTU")
-        self.assertContains(self.client.get(parking.get_absolute_url()), "KBTU")
+        parking = Parking.objects.get(name="KBTU — Kazybek Bi St lot")
+        self.assertContains(self.client.get(parking.get_absolute_url()), "Kazybek Bi")
 
     def test_api_parkings(self):
         data = self.client.get(reverse("api:parkings"), {"district": District.objects.get(name="Almaly").pk}).json()
@@ -52,9 +56,9 @@ class SeedAndSearchTests(TestCase):
         self.assertIn("free", data["parkings"][0])
 
     def test_api_parking_detail(self):
-        parking = Parking.objects.get(name="KBTU")
+        parking = Parking.objects.get(name="KBTU — Kazybek Bi St lot")
         data = self.client.get(reverse("api:parking", args=[parking.pk])).json()
-        self.assertEqual(len(data["spots"]), 16)
+        self.assertEqual(len(data["spots"]), 175)
 
     def test_api_is_read_only(self):
         self.assertEqual(self.client.post(reverse("api:parkings")).status_code, 405)
@@ -128,8 +132,9 @@ class OperatorCabinetTests(TestCase):
     def test_dashboard_shows_only_own_parkings(self):
         self.client.force_login(self.operator)
         response = self.client.get(reverse("operator:dashboard"))
-        self.assertContains(response, "Own")
-        self.assertNotContains(response, "Foreign")
+        self.assertEqual([p.name for p in response.context["parkings"]], ["Own"])
+        self.assertContains(response, reverse("operator:parking", args=[self.parking.pk]))
+        self.assertNotContains(response, reverse("operator:parking", args=[self.foreign.pk]))
 
     def test_operator_cannot_edit_foreign_parking(self):
         self.client.force_login(self.operator)
@@ -162,3 +167,43 @@ class OperatorCabinetTests(TestCase):
         self.assertEqual(self.parking.price_per_hour, 250)
         self.assertEqual(self.parking.spots.count(), 12)
         self.assertTrue(self.parking.spots.filter(number="12", spot_type="EV").exists())
+
+
+class MapAndSearchUxTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
+
+    def test_covered_filter_uses_names_without_new_fields(self):
+        data = self.client.get(reverse("api:parkings"), {"covered": "on"}).json()
+        names = {p["name"] for p in data["parkings"]}
+        self.assertIn("Esentai Mall — underground car park", names)
+        self.assertIn("Green Bazaar — multi-storey car park", names)
+        self.assertNotIn("Esentai Mall — surface lot (Al-Farabi side)", names)
+        self.assertTrue(all(p["covered"] for p in data["parkings"]))
+
+    def test_recent_parkings_on_home(self):
+        parking = Parking.objects.get(name="KBTU — Kazybek Bi St lot")
+        self.assertNotIn(parking, self.client.get(reverse("home")).context["recent"])
+        self.client.get(parking.get_absolute_url())
+        self.assertEqual(self.client.get(reverse("home")).context["recent"][0], parking)
+
+    def test_recent_includes_reserved_parking(self):
+        from apps.reservations.services import reserve_spot
+
+        driver = User.objects.get(username="driver")
+        parking = Parking.objects.get(name="Medeu — main lot")
+        reserve_spot(driver, parking, 1)
+        self.client.force_login(driver)
+        self.assertIn(parking, self.client.get(reverse("home")).context["recent"])
+
+    def test_driver_search_page_is_empty_until_search(self):
+        self.assertEqual(self.client.get(reverse("parkings:list")).context["parkings"], [])
+        self.assertTrue(self.client.get(reverse("parkings:list"), {"q": "MEGA"}).context["parkings"])
+
+    def test_operator_sees_all_parkings(self):
+        self.client.force_login(User.objects.get(username="operator"))
+        response = self.client.get(reverse("operator:dashboard"))
+        self.assertEqual(len(response.context["all_parkings"]), 34)
+        self.assertEqual(len(response.context["parkings"]), 3)
+        self.assertEqual(len(self.client.get(reverse("parkings:list")).context["parkings"]), 34)

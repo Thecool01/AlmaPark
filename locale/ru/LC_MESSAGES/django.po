@@ -72,6 +72,9 @@ msgstr "Все районы"
 msgid "All favourites"
 msgstr "Всё избранное"
 
+msgid "All parkings in the city"
+msgstr "Все парковки города"
+
 msgid "All types"
 msgstr "Все типы"
 
@@ -127,6 +130,12 @@ msgstr "Нажмите на место, чтобы отметить его ст�
 msgid "Completed"
 msgstr "Завершена"
 
+msgid "Covered"
+msgstr "Крытые"
+
+msgid "Covered parking (underground / multi-storey)"
+msgstr "Крытые паркинги (подземные / многоуровневые)"
+
 msgid "Create account"
 msgstr "Создать аккаунт"
 
@@ -181,9 +190,6 @@ msgstr "Свободно"
 msgid "Free of charge"
 msgstr "Бесплатно"
 
-msgid "Free parking in Almaty"
-msgstr "Свободные парковки в Алматы"
-
 msgid "Free spaces"
 msgstr "Свободные места"
 
@@ -205,8 +211,14 @@ msgstr "В избранном"
 msgid "Invalid report."
 msgstr "Некорректный отчёт."
 
+msgid "Label: price per hour · free spots now"
+msgstr "Метка: цена за час · свободных мест сейчас"
+
 msgid "Latest status updates"
 msgstr "Последние обновления статусов"
+
+msgid "Load"
+msgstr "Загрузка"
 
 msgid "Main navigation"
 msgstr "Основная навигация"
@@ -225,6 +237,9 @@ msgstr "Макс. цена, ₸/час"
 
 msgid "Most free spots"
 msgstr "Больше свободных мест"
+
+msgid "My parkings"
+msgstr "Мои парковки"
 
 msgid "My reservations"
 msgstr "Мои брони"
@@ -295,6 +310,13 @@ msgstr "Данные парковки сохранены."
 msgid "Parkings"
 msgstr "Парковки"
 
+msgid ""
+"Parkings you open or reserve will appear here. Use the search or tap a price"
+" label on the map."
+msgstr ""
+"Здесь появятся парковки, которые вы открывали или бронировали. "
+"Воспользуйтесь поиском или нажмите на метку с ценой на карте."
+
 msgid "Points"
 msgstr "Баллы"
 
@@ -315,6 +337,9 @@ msgstr "Оценка"
 
 msgid "Real Almaty locations, simulated occupancy for the demo"
 msgstr "Реальные парковки Алматы, загрузка симулируется для демо"
+
+msgid "Recent parkings"
+msgstr "Недавние парковки"
 
 msgid "Regular"
 msgstr "Обычное"
@@ -354,6 +379,12 @@ msgstr "Поиск"
 
 msgid "Search parking, address or district"
 msgstr "Поиск по парковке, адресу или району"
+
+msgid "Search parkings"
+msgstr "Поиск парковок"
+
+msgid "Search results"
+msgstr "Результаты поиска"
 
 msgid "Send review"
 msgstr "Отправить отзыв"
@@ -442,11 +473,17 @@ msgstr "Это место только что забронировал кто-т
 msgid "Time"
 msgstr "Время"
 
+msgid "Too many failed attempts. Try again in 5 minutes."
+msgstr "Слишком много неудачных попыток. Попробуйте через 5 минут."
+
 msgid "Too many reports in the last hour. Please try again later."
 msgstr "Слишком много отчётов за последний час. Попробуйте позже."
 
 msgid "Type"
 msgstr "Тип"
+
+msgid "Type a name, address or district, or choose filters."
+msgstr "Введите название, адрес или район либо выберите фильтры."
 
 msgid "Typical occupancy by hour"
 msgstr "Обычная загрузка по часам"
@@ -456,9 +493,6 @@ msgstr "До"
 
 msgid "Update occupancy"
 msgstr "Обновить загрузку"
-
-msgid "Updates every 5 seconds"
-msgstr "Обновляется каждые 5 секунд"
 
 msgid "User"
 msgstr "Пользователь"
@@ -659,5 +693,5 @@ msgstr "пользователь"
 msgid "what do you see?"
 msgstr "что вы видите?"
 
-msgid "₸/hour"
-msgstr "₸/час"
+msgid "₸/h"
+msgstr "₸/ч"
