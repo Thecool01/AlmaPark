@@ -6,6 +6,29 @@ from .models import User
 
 
 class AccountTests(TestCase):
+    def test_admin_view_site_opens_current_map(self):
+        self.client.force_login(User.objects.create_user("manager", role=User.Role.ADMIN))
+        dashboard = self.client.get(reverse("admin:index"))
+        page = self.client.get(dashboard.context["site_url"])
+        self.assertTemplateUsed(page, "core/driver.html")
+        for route in ("admin:index", "operator:dashboard", "analytics:dashboard"):
+            self.assertContains(page, reverse(route))
+        self.assertNotContains(page, 'data-section="bookings"')
+
+    def test_admin_dashboard_links_and_permissions(self):
+        admin = User.objects.create_user("manager", role=User.Role.ADMIN)
+        operator = User.objects.create_user("agent", role=User.Role.OPERATOR)
+        self.client.force_login(admin)
+        page = self.client.get(reverse("admin:index"))
+        self.assertEqual(page.context["metrics"]["users"]["count"], 2)
+        self.assertEqual(len(page.context["metrics"]), 4)
+        for app in page.context["app_list"]:
+            for model in app["models"]:
+                self.assertContains(page, model["admin_url"])
+                self.assertContains(page, model["add_url"])
+        self.client.force_login(operator)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+
     def test_register_ignores_admin_role(self):
         response = self.client.post(reverse("register"), {
             "username": "driver-test", "email": "driver@example.test", "preferred_language": "ru",

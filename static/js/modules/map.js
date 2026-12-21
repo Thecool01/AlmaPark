@@ -16,6 +16,11 @@
     referrerPolicy: 'strict-origin-when-cross-origin',
   }).addTo(map);
   const markers = {};
+  const driver = document.getElementById('drawer') ? setupDriver(map, mapEl) : null;
+  if (driver) {
+    const mobile = window.innerWidth <= 960;
+    map.setView(mobile ? [43.245, 76.94] : [43.24, 76.937], mobile ? 14 : 13, { animate: false });
+  }
 
   const level = (p) => {
     const share = p.total ? p.free / p.total : 0;
@@ -35,7 +40,7 @@
   // Zoomed in (14+): full label "price ₸/h | free".
   const DETAIL_ZOOM = 14;
   function pinIcon(p) {
-    const compact = map.getZoom() < DETAIL_ZOOM;
+    const compact = map.getZoom() < (driver ? 13 : DETAIL_ZOOM);
     const pin = el('div', `price-pin ${level(p)}${p.covered ? ' covered' : ''}${compact ? ' compact' : ''}`);
     if (!compact) pin.append(el('span', 'price', price(p)));
     pin.append(el('span', 'free', String(p.free)));
@@ -71,24 +76,54 @@
     return [...data.entries()].some(([, v]) => String(v).trim() !== '');
   }
 
+  let sequence = 0;
   async function refresh() {
-    const params = filters ? new URLSearchParams(new FormData(filters)) : new URLSearchParams();
-    params.set('sort', 'free');
+    const params = filters && !driver?.isAccount() ? new URLSearchParams(new FormData(filters)) : new URLSearchParams();
+    if (!params.has('sort')) params.set('sort', 'free');
+    const seq = ++sequence;
     try {
       const res = await fetch(`${T.apiUrl}?${params}`, { headers: { Accept: 'application/json' } });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error();
       const { parkings } = await res.json();
+      if (seq !== sequence) return;
+      if (mapEl.dataset.mode === 'operator') {
+        mapEl.dispatchEvent(new CustomEvent('parkingsupdated', { detail: parkings }));
+      }
       lastData = parkings;
       const seen = new Set();
       for (const p of parkings) {
         seen.add(p.id);
-        if (markers[p.id]) markers[p.id].setIcon(pinIcon(p)).setPopupContent(popup(p));
-        else markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p) }).addTo(map).bindPopup(popup(p));
+        let marker = markers[p.id];
+        if (!marker) {
+          marker = markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name }).addTo(map);
+          if (driver) {
+            marker.on('click', () => driver.open(marker.parking));
+            marker.on('keydown', ({ originalEvent }) => {
+              if (originalEvent.key === 'Enter' || originalEvent.key === ' ') {
+                L.DomEvent.stop(originalEvent);
+                driver.open(marker.parking);
+              }
+            });
+          } else marker.bindPopup(popup(p));
+        } else {
+          marker.setIcon(pinIcon(p));
+          if (!driver) marker.setPopupContent(popup(p));
+        }
+        marker.parking = p;
       }
       for (const id of Object.keys(markers)) {
         if (!seen.has(Number(id))) { map.removeLayer(markers[id]); delete markers[id]; }
       }
-      if (list) {
+      if (driver) {
+        list.inert = false;
+        driver.render(parkings, markers);
+        if (driver.isAccount()) return;
+        const query = filters.elements.q.value.trim();
+        if (query && query !== lastFitted && parkings.length && !driver.active()) {
+          map.fitBounds(parkings.map(p => [p.lat, p.lng]), { maxZoom: 16, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...driver.padding() });
+        }
+        lastFitted = query;
+      } else if (list) {
         const active = searchActive();
         resultsBlock.hidden = !active;
         recentBlock.hidden = active;
@@ -102,17 +137,33 @@
           if (!parkings.length) list.append(el('p', 'muted', T.labelNothing));
         }
       }
-    } catch (e) { /* offline: keep the last state */ }
+    } catch (e) {
+      if (seq === sequence && driver) {
+        list.inert = false;
+        driver.offline();
+      }
+    }
   }
 
   let lastFitted = '';
   map.on('zoomend', () => {
     for (const p of lastData) if (markers[p.id]) markers[p.id].setIcon(pinIcon(p));
+    driver?.highlight();
   });
 
   let timer;
   if (filters) {
-    filters.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 300); });
+    filters.addEventListener('sectionchange', refresh);
+    filters.addEventListener('reset', () => setTimeout(refresh));
+    filters.addEventListener('input', () => {
+      // Don't let a fast tap open a previous result while a new query is pending.
+      if (driver) {
+        sequence++;
+        list.inert = true;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 300);
+    });
     filters.addEventListener('submit', (e) => { e.preventDefault(); refresh(); });
   }
   refresh();

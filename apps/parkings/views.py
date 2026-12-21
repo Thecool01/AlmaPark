@@ -9,7 +9,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from apps.analytics.services import forecast
+from apps.analytics.services import forecast, recent_load
 from apps.engagement.forms import ReviewForm
 from apps.engagement.models import Favorite
 from apps.reservations.forms import ReservationForm
@@ -17,7 +17,7 @@ from apps.reservations.forms import ReservationForm
 from .forms import CapacityForm, FreeCountForm, OperatorParkingForm, ParkingFilterForm, ReportForm
 from .models import District, Parking, ParkingSpot, StatusReport
 from .services import (CapacityError, ReportRejected, attach_counts, can_manage, covered_q, has_sensors,
-                       managed_parkings, remember_parking, set_capacity, set_free_count, set_spot_status,
+                       remember_parking, set_capacity, set_free_count, set_spot_status,
                        spot_states)
 
 
@@ -73,11 +73,14 @@ def parking_detail(request, pk):
     attach_counts([parking])
     remember_parking(request, parking.pk)
     user = request.user
-    return render(request, "parkings/detail.html", {
+    own_review = parking.reviews.filter(user=user).first() if user.is_authenticated and user.is_driver else None
+    panel = request.GET.get("panel") == "1"
+    return render(request, "parkings/content.html" if panel else "parkings/detail.html", {
+        "panel": panel,
         "parking": parking,
         "spots": spot_states(parking),
         "reviews": parking.reviews.select_related("user")[:20],
-        "review_form": ReviewForm(),
+        "review_form": ReviewForm(instance=own_review),
         "reservation_form": ReservationForm(parking=parking),
         "is_favorite": user.is_authenticated and Favorite.objects.filter(user=user, parking=parking).exists(),
         "can_manage": can_manage(user, parking),
@@ -142,14 +145,15 @@ def _operator_required(request):
 @login_required
 def operator_dashboard(request):
     _operator_required(request)
-    parkings = attach_counts(managed_parkings(request.user).select_related("district"))
+    all_parkings = attach_counts(Parking.objects.select_related("district", "operator"))
+    for parking in all_parkings:
+        parking.is_mine = can_manage(request.user, parking)
+    parkings = [parking for parking in all_parkings if parking.is_mine]
+    totals = {key: sum(getattr(p, key) for p in parkings) for key in ("total", "free", "occupied", "reserved")}
     recent = (StatusReport.objects.filter(spot__parking__in=[p.pk for p in parkings])
               .select_related("spot__parking", "user")[:15])
-    # Operators also see every parking in the city (map + full list) to compare load.
-    all_parkings = attach_counts(Parking.objects.select_related("district", "operator"))
-    for p in all_parkings:
-        p.is_mine = can_manage(request.user, p)
     return render(request, "operator/dashboard.html", {
+        "counts": totals, "load_chart": recent_load(parkings),
         "parkings": parkings, "recent_reports": recent, "all_parkings": all_parkings})
 
 
@@ -172,7 +176,7 @@ def operator_parking(request, pk):
         return redirect("operator:parking", pk)
     attach_counts([parking])
     return render(request, "operator/parking.html", {
-        "parking": parking, "form": form, "spots": spot_states(parking),
+        "parking": parking, "counts": parking, "form": form, "spots": spot_states(parking),
         "free_form": FreeCountForm(initial={"free": parking.free}),
         "capacity_form": CapacityForm(initial=_capacity_initial(parking)),
         "has_sensors": has_sensors(parking),

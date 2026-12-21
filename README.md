@@ -23,7 +23,7 @@ operators and, for the demo, the built-in simulator.
 | Driver reports | Report a spot free/occupied, +5 points, spam protection (cooldown + hourly limit) |
 | Reviews & favourites | 1–5 ★ reviews (one per parking), favourites, notification when a full favourite frees up |
 | Notifications | In-app notifications in the user's language, unread counter |
-| Operator cabinet | Only own parkings: set free count from the barrier counter, toggle spots, edit price/hours, add spots |
+| Operator cabinet | Assigned parking totals, map, recent changes and 24-hour load chart. Manage barrier counts, sensor spots, prices, hours and capacity. City comparison is read-only. |
 | Admin panel | Django admin, CRUD for all 10 entities, search/filters, review moderation; ADMIN role only |
 | Analytics | City occupancy, by type and district, data sources, busiest/best rated, hourly profile and forecast |
 | API | `GET /api/parkings/` (same filters as search) and `GET /api/parkings/<id>/` (JSON, read-only) |
@@ -34,8 +34,13 @@ operators and, for the demo, the built-in simulator.
 
 - **Guest** — map, search, parking pages, analytics.
 - **Driver** — everything a guest can do plus reservations, reports, reviews, favourites, notifications, profile.
-- **Parking operator** — operator cabinet for the parkings assigned to them.
+- **Parking operator** — the same dashboard for both accounts, scoped to assigned parkings.
+  Load uses the share of unavailable spots in recorded snapshots over the last 24 complete hours.
+  Hours without measurements appear as gaps. Demo occupancy is simulated.
 - **Administrator** — admin panel and every operator cabinet.
+  The Django Admin home page links to user, parking, reservation and review totals (all statuses).
+  The View site link and the operator cabinet’s Map link open the same map with role-specific navigation.
+  Standard model lists, forms, actions and the recent activity log remain available.
 - **Simulator (system)** — changes spot statuses for the demo.
 
 ## Project structure
@@ -134,3 +139,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and pull requests.
 
 Cameras and IoT sensors at entrances, connected-car data, online payment, municipal parking integration,
 native mobile apps and ML-based forecasting.
+
+## Driver desktop parking photos
+
+The map uses the parking name to look up a stable image key in
+[the photo index](static/images/parkings/index.json). Add a square JPEG to
+`static/images/parkings/` with that exact key and a lowercase `.jpg` extension.
+For example, use `KBTU-1.jpg` for Kazybek Bi and `KBTU-2.jpg` for Abylai Khan.
+Each zone-specific file overrides a shared building photo (for example `KBTU.jpg`).
+If both are missing the card shows its key. See [image sources](docs/PHOTOS.md)
+and update `static/images/parkings/credits.json` when replacing shared photos.
+Use the filename stem for credit keys, including zone overrides where applicable.
+The `AsiaPark-1.jpg` slot is available for a permitted photo. Refresh the page after adding photos locally.
+Include the photos in the normal static files build for production.
+
+## Typography
+
+[Inter](https://github.com/google/fonts/tree/main/ofl/inter) is served locally with its [SIL Open Font License](static/fonts/inter/OFL.txt).

@@ -1,5 +1,7 @@
 // Live spot grid + report panel + hourly chart on the parking page.
-(function () {
+function mountParkingDetail() {
+  let interval, chart;
+  const controller = new AbortController();
   const grid = document.getElementById('spots');
   if (grid) {
     const canReport = grid.dataset.canReport === '1';
@@ -48,7 +50,7 @@
 
     async function load() {
       try {
-        const res = await fetch(grid.dataset.apiUrl, { headers: { Accept: 'application/json' } });
+        const res = await fetch(grid.dataset.apiUrl, { signal: controller.signal, headers: { Accept: 'application/json' } });
         if (!res.ok) return;
         const data = await res.json();
         document.getElementById('free-count').textContent = data.free;
@@ -56,15 +58,15 @@
       } catch (e) { /* keep last state */ }
     }
     load();
-    setInterval(load, 3000);
+    interval = setInterval(load, 3000);
   }
 
   // Barrier-counter parkings: only the number of free spots is refreshed.
   const counter = document.getElementById('free-count');
   if (!grid && counter && counter.dataset.apiUrl) {
-    setInterval(async () => {
+    interval = setInterval(async () => {
       try {
-        const res = await fetch(counter.dataset.apiUrl, { headers: { Accept: 'application/json' } });
+        const res = await fetch(counter.dataset.apiUrl, { signal: controller.signal, headers: { Accept: 'application/json' } });
         if (res.ok) counter.textContent = (await res.json()).free;
       } catch (e) { /* keep last value */ }
     }, 5000);
@@ -75,7 +77,8 @@
   if (chartEl && dataEl && typeof Chart !== 'undefined') {
     const profile = JSON.parse(dataEl.textContent);
     const nowHour = new Date().getHours();
-    new Chart(chartEl, {
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    chart = new Chart(chartEl, {
       type: 'bar',
       data: {
         labels: profile.map((_, h) => `${h}:00`),
@@ -88,4 +91,10 @@
       options: { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } },
     });
   }
-})();
+  return () => {
+    controller.abort();
+    clearInterval(interval);
+    chart?.destroy();
+  };
+}
+if (document.getElementById('free-count')) mountParkingDetail();

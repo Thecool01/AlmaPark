@@ -1,0 +1,21 @@
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter/Inter.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --alma-font: Inter, "Segoe UI", Arial, sans-serif;
+  --font-family-primary: var(--alma-font);
+}
+body, .driver, button, input, select, textarea, .leaflet-container, .driver .price-pin,
+.rail .mark, #mobile-search span, .menu-avatar, .leaflet-popup-content {
+  font-family: var(--alma-font);
+  font-optical-sizing: auto;
+}
+h1, h2, .wordmark { font-weight:700; letter-spacing:-.025em }
+.driver .rail a { font-weight:500 }
+.driver .result strong { font-weight:650 }
+.driver .result small { line-height:1.45 }
+.driver .tabs button { font-family:inherit; font-weight:600 }

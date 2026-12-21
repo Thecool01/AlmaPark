@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -8,6 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.parkings.models import Parking
 
 from .forms import ReviewForm
+from .notifications import localized_message
 from .services import save_review, toggle_favorite
 
 
@@ -32,6 +34,8 @@ def add_review(request, parking_id):
 def favorite(request, parking_id):
     parking = get_object_or_404(Parking, pk=parking_id)
     added = toggle_favorite(request.user, parking)
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"label": "♥ " + _("In favourites") if added else "♡ " + _("Add to favourites")})
     messages.success(request, _("Added to favourites.") if added else _("Removed from favourites."))
     return redirect(parking)
 
@@ -47,6 +51,8 @@ def favorites(request):
 @login_required
 def notifications(request):
     items = list(request.user.notifications.select_related("parking")[:50])
+    for item in items:
+        item.localized_message = localized_message(item.message)
     return render(request, "engagement/notifications.html", {"items": items})
 
 

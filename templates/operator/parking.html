@@ -1,10 +1,8 @@
-{% extends 'base.html' %}
+{% extends 'operator/layout.html' %}
 {% load static i18n %}
 {% block title %}{{ parking.name }} | {% trans 'Operator cabinet' %}{% endblock %}
-{% block content %}
-<a href="{% url 'operator:dashboard' %}">← {% trans 'Operator cabinet' %}</a>
-<h1>{{ parking.name }}</h1>
-<p><strong data-count="free">{{ parking.free }}</strong> {% trans 'free' %} · <span data-count="occupied">{{ parking.occupied }}</span> {% trans 'occupied' %} · <span data-count="reserved">{{ parking.reserved }}</span> {% trans 'reserved' %} · <span data-count="total">{{ parking.total }}</span> {% trans 'total' %}</p>
+{% block workspace %}
+<a href="{% url 'operator:dashboard' %}#mine">← {% trans 'My parkings' %}</a>
 <p class="badge-sensors">{% if has_sensors %}📡 {% trans 'Sensors on every spot' %}{% else %}🚧 {% trans 'Barrier counter' %}{% endif %}</p>
 <div class="detail-grid">
   {% if not has_sensors %}
@@ -23,7 +21,8 @@
     <h2>{% trans 'Price and opening hours' %}</h2>
     <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
   </section>
-  <section class="card wide" id="spots">
+</div>
+<section class="card" id="spots">
     <details{% if has_sensors %} open{% endif %}>
       <summary><strong>{% trans 'Spot-by-spot plan (for parkings with sensors)' %}</strong></summary>
       {% if has_sensors %}
@@ -43,6 +42,5 @@
       </div>
     </details>
   </section>
-</div>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/modules/operator_spots.js' %}"></script>{% endblock %}

@@ -1,6 +1,6 @@
 :root { color-scheme: light; --ink:#17253a; --muted:#526479; --accent:#176b55; --bg:#f5f7f9; --line:#d9e2e7; }
 * { box-sizing: border-box; }
-body { margin:0; font:16px/1.55 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+body { margin:0; font:16px/1.55 var(--alma-font); color:var(--ink); background:var(--bg); }
 a { color:var(--accent); text-underline-offset:4px; }
 .container { width:min(1100px, calc(100% - 36px)); margin:0 auto; }
 .header { background:white; border-bottom:1px solid var(--line); }
@@ -88,7 +88,7 @@ textarea { border:1px solid #8fa0ad; border-radius:7px; font:inherit; padding:9p
 
 /* --- 2GIS-style price labels on the map --- */
 .price-pin-wrap { background:none; border:0; }
-.price-pin { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; background:#1a73e8; color:#fff; font:600 12px/1 system-ui,sans-serif; padding:4px 4px 4px 7px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.35); transform:translate(-50%,-50%); }
+.price-pin { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; background:#1a73e8; color:#fff; font:600 12px/1 var(--alma-font); padding:4px 4px 4px 7px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.35); transform:translate(-50%,-50%); }
 .price-pin.compact { padding:3px; border-radius:50%; }
 .price-pin.compact .free { border-radius:50%; min-width:22px; }
 .price-pin.covered { background:#174ea6; }
@@ -105,3 +105,32 @@ tr.mine { background:#e8f2ef; }
 /* the spot the driver pressed */
 .spot.selected { outline:3px solid #0b5ed7; outline-offset:2px; font-weight:700; }
 .badge-sensors { display:inline-block; margin:0 0 6px; padding:3px 10px; border-radius:999px; background:#eef2f7; font-size:.85rem; }
+
+/* Native radio buttons retain keyboard navigation and required-field validation. */
+.review-form { grid-template-columns:minmax(0,1fr); gap:16px }
+.review-form textarea { margin-top:7px; resize:vertical; border:1px solid #cbd6e7; border-radius:12px; padding:12px; background:#f8faff }
+.review-form textarea:focus { outline:3px solid #dbe8ff; border-color:#2563eb; background:white }
+.review-form legend,.review-form label { font-size:14px; font-weight:600 }
+.rating-picker { margin:0; padding:0; border:0; min-width:0 }
+.rating-picker legend { padding:0; margin-bottom:6px }
+.rating-stars { display:flex; width:min(100%,280px); padding:4px; border-radius:15px; background:#f3f6fb }
+.rating-stars label { flex:1; min-width:0; position:relative; display:grid; place-items:center; height:46px; cursor:pointer; border-radius:10px }
+.rating-stars input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.rating-picker .rating-stars svg { width:30px; height:30px; fill:currentColor; stroke:currentColor; stroke-linejoin:round; stroke-width:1.4; pointer-events:none }
+.rating-stars label { color:#b4c1d6 }
+.rating-stars label:has(:checked),.rating-stars label:has(~ label :checked) { color:#f5a400 }
+.rating-stars label:has(:focus-visible) { outline:2px solid #215df1; outline-offset:-2px }
+@media (hover:hover) {
+  .rating-stars:has(label:hover) label { color:#b4c1d6 }
+  .rating-stars:has(label:hover) label:is(:hover,:has(~ label:hover)) { color:#f5a400 }
+  .rating-stars label:hover { background:white }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rating-stars svg { transition:color .13s ease, scale .16s ease }
+  .rating-stars label:hover svg { scale:1.12 }
+  .rating-stars label:active svg { scale:.9 }
+}
+@media (forced-colors:active) {
+  .rating-stars input { position:static; opacity:1; width:20px; height:20px }
+  .rating-picker .rating-stars svg { display:none }
+}

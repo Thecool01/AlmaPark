@@ -1,9 +1,39 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block title %}{% trans 'Profile' %} | AlmaPark{% endblock %}
+{% block header %}
+{% if user.is_driver %}
+<header class="profile-header">
+  <a class="brand" href="{% url 'home' %}"><span class="logo">P</span> AlmaPark</a>
+  <form action="{% url 'set_language' %}" method="post" class="language-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% get_available_languages as LANGUAGES %}
+          {% for code, name in LANGUAGES %}
+            <button class="lang{% if code == LANGUAGE_CODE %} active{% endif %}" name="language" value="{{ code }}" title="{{ name }}">{% if code == 'kk' %}KZ{% else %}{{ code|upper }}{% endif %}</button>
+          {% endfor %}
+        </form>
+  <div class="profile-controls">
+    <a href="{% url 'home' %}?section=search" aria-label="{% trans 'Search' %}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+    <a data-section="notifications" href="{% url 'home' %}?section=notifications" aria-label="{% trans 'Notifications' %}"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zm5 10q2 3 4 0"/></svg>{% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button aria-label="{% trans 'Sign out' %}" title="{% trans 'Sign out' %}"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg></button>
+    </form>
+  </div>
+  <nav class="profile-nav" aria-label="{% trans 'Main navigation' %}">
+  <a data-section="map" href="{% url 'home' %}"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>{% trans 'Map' %}</a>
+  {% if user.is_authenticated %}
+  <a data-section="favorites" href="{% url 'home' %}?section=favorites"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6z"/></svg>{% trans 'Favourites' %}</a>
+  <a data-section="bookings" href="{% url 'home' %}?section=bookings"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18"/></svg>{% trans 'Bookings' %}</a>
+  <a href="{% url 'profile' %}" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></svg>{% trans 'Profile' %}</a>
+  {% endif %}
+</nav>
+</header>
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
 {% block content %}
 <h1>{% trans 'Profile' %}</h1>
-<div class="detail-grid">
+<div class="detail-grid profile-grid">
   <section class="card">
     <dl>
       <dt>{% trans 'Username' %}</dt><dd>{{ user.username }}</dd>
@@ -12,10 +42,10 @@
       <dt>{% trans 'Status reports' %}</dt><dd>{{ report_count }}</dd>
       <dt>{% trans 'Reviews' %}</dt><dd>{{ review_count }}</dd>
     </dl>
-    {% if active_reservation %}<p class="notice">{% trans 'Active reservation' %}: {{ active_reservation.spot }} — {% trans 'until' %} {{ active_reservation.end_time|date:"H:i" }} · <a href="{% url 'reservations:list' %}">{% trans 'My reservations' %}</a></p>{% endif %}
+    {% if active_reservation %}<p class="notice">{% trans 'Active reservation' %}: {{ active_reservation.spot }} — {% trans 'until' %} {{ active_reservation.end_time|date:"H:i" }} · <a href="{% if user.is_driver %}{% url 'home' %}?section=bookings{% else %}{% url 'reservations:list' %}{% endif %}">{% trans 'My reservations' %}</a></p>{% endif %}
     <h2>{% trans 'Favourites' %}</h2>
-    <ul>{% for f in favorites %}<li><a href="{{ f.parking.get_absolute_url }}">{{ f.parking.name }}</a></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul>
-    <a href="{% url 'engagement:favorites' %}">{% trans 'All favourites' %}</a>
+    <ul>{% for f in favorites %}<li><a href="{% if user.is_driver %}{% url 'home' %}?section=favorites&amp;parking={{ f.parking.pk }}{% else %}{{ f.parking.get_absolute_url }}{% endif %}">{{ f.parking.name }}</a></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul>
+    <a href="{% if user.is_driver %}{% url 'home' %}?section=favorites{% else %}{% url 'engagement:favorites' %}{% endif %}">{% trans 'All favourites' %}</a>
   </section>
   <section class="card">
     <h2>{% trans 'Edit profile' %}</h2>

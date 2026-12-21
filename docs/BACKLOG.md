@@ -33,3 +33,18 @@ Use GitHub Issues once the repository exists. The labels below indicate suggeste
 ## Future (P2)
 
 Payments, real municipal integration, cameras, sensors, native apps, ML. Not required for the final exam.
+
+## Driver desktop redesign (branch work)
+
+- [x] Map sidebar, catalogue filters, per-parking image slots and shared parking detail panel.
+- [x] Shared responsive operator dashboard with assigned parking metrics, map, hourly load and status history. Tested both accounts and denied cross-account writes.
+- [x] AlmaPark admin theme, linked model totals and localized sections. Django Admin handles CRUD and history.
+- [x] Driver search, favourites, reservations and notifications in the map sidebar. Profile remains a separate page.
+- [x] Driver mobile map with three sheet heights, touch and keyboard controls, bottom navigation and shared search.
+- [x] Styled driver filters and fixed profile navigation slots. Existing system notifications render in the active EN/RU/KK language.
+- [x] Mobile account menu with direct profile, notifications, language and sign-out controls.
+- [x] Local Commons previews for 34 zones, credits and reduced-motion-aware interaction effects.
+- [ ] Source a reusable Asia Park Almaty photo.
+- [x] Five-star review picker and shared local typography across the map and Django pages.
+
+- [x] All demo roles use the redesigned map. Staff keep links to their dashboards.

@@ -1,6 +1,7 @@
 // Charts for the analytics dashboard. Data comes from json_script tags.
 (function () {
   if (typeof Chart === 'undefined') return;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   const read = (id) => {
     const el = document.getElementById(id);
     return el ? JSON.parse(el.textContent) : null;

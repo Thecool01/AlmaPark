@@ -1,23 +1,47 @@
-{% extends 'base.html' %}
-{% load static i18n %}
-{% block title %}{% trans 'Operator cabinet' %} | AlmaPark{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
-{% block content %}
-<h1>{% trans 'Operator cabinet' %}</h1>
-<h2>{% trans 'My parkings' %}</h2>
-{% if not parkings %}<p class="notice">{% trans 'No parkings are assigned to you yet. Ask an administrator.' %}</p>{% endif %}
-<div class="cards">
-  {% for p in parkings %}
-  <article class="card">
-    <p class="eyebrow">{{ p.district.name }}</p>
-    <h2>{{ p.name }}</h2>
-    <p><strong>{{ p.free }}</strong> {% trans 'free' %} · {{ p.occupied }} {% trans 'occupied' %} · {{ p.reserved }} {% trans 'reserved' %} · {{ p.total }} {% trans 'total' %}</p>
-    <a class="button" href="{% url 'operator:parking' p.pk %}">{% trans 'Manage' %}</a>
-  </article>
-  {% endfor %}
+{% extends 'operator/layout.html' %}
+{% load static i18n l10n %}
+{% block workspace %}
+{% if parkings %}
+<div class="op-visuals">
+  <section class="card">
+    <h2>{% trans 'Load over 24 hours' %}</h2>
+    {% if load_chart.has_data %}
+      <div class="op-chart"><canvas id="op-chart" role="img" aria-label="{% trans 'Load over 24 hours' %}" data-label="{% trans 'Load' %}"></canvas></div>
+      {{ load_chart|json_script:"load-data" }}
+    {% else %}<p class="notice">{% trans 'Not enough history yet.' %}</p>{% endif %}
+  </section>
+  <div id="op-map" aria-label="{% trans 'My parkings' %}"></div>
 </div>
-
-<section class="card">
+{% endif %}
+<section class="card" id="mine">
+  <h2>{% trans 'My parkings' %}</h2>
+  {% if parkings %}
+  <table class="table op-mine">
+    <thead><tr><th>{% trans 'Parking' %}</th><th>{% trans 'Type' %}</th><th>{% trans 'Available' %} / {% trans 'Total spots' %}</th><th>{% trans 'Rate' %}</th><th>{% trans 'Actions' %}</th></tr></thead>
+    <tbody>
+    {% for p in parkings %}
+      <tr data-id="{{ p.pk }}" data-lat="{{ p.latitude|unlocalize }}" data-lng="{{ p.longitude|unlocalize }}">
+        <td><strong>{{ p.name }}</strong><small>{{ p.district.name }} · {{ p.opening_hours }}</small></td>
+        <td>{{ p.get_parking_type_display }}</td>
+        <td><b data-value="free">{{ p.free }}</b> / <span data-value="total">{{ p.total }}</span>
+          <small><span data-value="occupied">{{ p.occupied }}</span> {% trans 'occupied' %} · <span data-value="reserved">{{ p.reserved }}</span> {% trans 'reserved' %}</small>
+        </td>
+        <td>{{ p.price_per_hour|floatformat:0 }} {% trans '₸/h' %}</td>
+        <td><a class="button" href="{% url 'operator:parking' p.pk %}">{% trans 'Manage' %} →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="notice">{% trans 'No parkings are assigned to you yet. Ask an administrator.' %}</p>{% endif %}
+</section>
+<section class="card" id="history">
+  <h2>{% trans 'Latest status updates' %}</h2>
+  <table class="table"><thead><tr><th>{% trans 'Time' %}</th><th>{% trans 'Spot' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Source' %}</th><th>{% trans 'User' %}</th></tr></thead><tbody>
+  {% for r in recent_reports %}<tr><td>{{ r.created_at|date:"d.m H:i:s" }}</td><td>{{ r.spot }}</td><td>{% if r.is_occupied %}{% trans 'Occupied' %}{% else %}{% trans 'Free' %}{% endif %}</td><td>{{ r.get_source_display }}</td><td>{{ r.user.username|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5">—</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="card" id="city">
   <h2>{% trans 'All parkings in the city' %}</h2>
   <div id="map" class="map map-small" data-mode="operator"
        data-api-url="{% url 'api:parkings' %}"
@@ -29,7 +53,7 @@
     <thead><tr><th>{% trans 'Parking' %}</th><th>{% trans 'District' %}</th><th>{% trans 'Type' %}</th><th>{% trans 'Free' %}</th><th>{% trans 'Occupied' %}</th><th>{% trans 'Reserved' %}</th><th>{% trans 'Load' %}</th><th></th></tr></thead>
     <tbody>
     {% for p in all_parkings %}
-    <tr{% if p.is_mine %} class="mine"{% endif %}>
+    <tr data-city="{{ p.pk }}"{% if p.is_mine %} class="mine"{% endif %}>
       <td><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></td>
       <td>{{ p.district.name }}</td><td>{{ p.get_parking_type_display }}</td>
       <td>{{ p.free }} / {{ p.total }}</td><td>{{ p.occupied }}</td><td>{{ p.reserved }}</td><td>{{ p.percent_busy }}%</td>
@@ -40,15 +64,10 @@
   </table>
 </section>
 
-<section class="card">
-  <h2>{% trans 'Latest status updates' %}</h2>
-  <table class="table"><thead><tr><th>{% trans 'Time' %}</th><th>{% trans 'Spot' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Source' %}</th><th>{% trans 'User' %}</th></tr></thead><tbody>
-  {% for r in recent_reports %}<tr><td>{{ r.created_at|date:"H:i:s" }}</td><td>{{ r.spot }}</td><td>{% if r.is_occupied %}{% trans 'Occupied' %}{% else %}{% trans 'Free' %}{% endif %}</td><td>{{ r.get_source_display }}</td><td>{{ r.user.username|default:"—" }}</td></tr>
-  {% empty %}<tr><td colspan="5">—</td></tr>{% endfor %}
-  </tbody></table>
-</section>
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script src="{% static 'js/modules/operator_dashboard.js' %}"></script>
 <script src="{% static 'js/modules/map.js' %}"></script>
 {% endblock %}

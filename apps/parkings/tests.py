@@ -16,6 +16,111 @@ class SeedAndSearchTests(TestCase):
     def setUpTestData(cls):
         call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
 
+    def test_driver_map_and_photo_keys(self):
+        self.client.force_login(User.objects.get(username="driver"))
+        response = self.client.get(reverse("home"))
+        self.assertTemplateUsed(response, "core/driver.html")
+        self.assertContains(response, reverse("engagement:favorites"))
+        for field in response.context["filters"].fields:
+            self.assertContains(response, f'name="{field}"')
+        photos = response.context["photos"]
+        self.assertEqual(set(photos), set(Parking.objects.values_list("name", flat=True)))
+        self.assertEqual(len({p["key"] for p in photos.values()}), len(photos))
+        self.assertEqual(photos[Parking.objects.get(name__startswith="KBTU — Kazybek").name]["key"], "KBTU-1")
+
+    def test_panel_and_direct_detail_share_actions(self):
+        parking = Parking.objects.filter(name__startswith="KBTU").first()
+        url = parking.get_absolute_url()
+        guest = self.client.get(url, {"panel": 1})
+        self.assertNotContains(guest, 'id="reserve-form"')
+        self.assertNotContains(guest, "<html")
+        self.client.force_login(User.objects.get(username="driver"))
+        for params in ({}, {"panel": 1}):
+            response = self.client.get(url, params)
+            self.assertContains(response, 'id="spots"')
+            self.assertContains(response, 'name="csrfmiddlewaretoken"')
+            for route in ("reservations:reserve", "engagement:review", "engagement:favorite"):
+                self.assertContains(response, reverse(route, args=[parking.pk]))
+
+    def test_map_favorite_json_and_regular_redirect(self):
+        driver = User.objects.get(username="driver")
+        self.client.force_login(driver)
+        parking = Parking.objects.exclude(favorited_by__user=driver).first()
+        url = reverse("engagement:favorite", args=[parking.pk])
+        self.assertIn("♥", self.client.post(url, HTTP_ACCEPT="application/json").json()["label"])
+        self.assertTrue(Favorite.objects.filter(user=driver, parking=parking).exists())
+        self.assertRedirects(self.client.post(url), parking.get_absolute_url())
+
+    def test_driver_sections_and_profile(self):
+        driver = User.objects.get(username="driver")
+        self.client.force_login(driver)
+        home = self.client.get(reverse("home"))
+        for section, route in (("favorites", "engagement:favorites"), ("bookings", "reservations:list"),
+                               ("notifications", "engagement:notifications")):
+            self.assertContains(home, f'data-section="{section}"')
+            self.assertContains(self.client.get(reverse(route)), f'data-content="{section}"')
+        self.assertContains(home, 'data-section="search"')
+        self.assertNotContains(home, 'data-section="profile"')
+        self.assertContains(self.client.get(reverse("profile")), "?section=favorites")
+
+    def test_mobile_map_shares_driver_form_and_navigation(self):
+        for username in (None, "admin", "operator", "operator2", "driver", "aigerim", "nurlan", "dana"):
+            with self.subTest(username=username):
+                user = User.objects.get(username=username) if username else None
+                if user:
+                    self.client.force_login(user)
+                response = self.client.get(reverse("home"))
+                self.assertTemplateUsed(response, "core/driver.html")
+                for marker in ('id="mobile-menu"', 'id="sheet-handle"', 'form="map-filters"',
+                               'name="q"', 'id="map"'):
+                    self.assertContains(response, marker, count=1)
+                for marker in ('class="menu-mobile menu-user"', 'class="menu-mobile menu-exit"'):
+                    self.assertContains(response, marker, count=int(bool(user)))
+                self.assertContains(response, 'data-section="bookings"', count=int(bool(user and user.is_driver)))
+                if user and user.is_operator:
+                    cabinet = self.client.get(reverse("operator:dashboard"))
+                    self.assertContains(cabinet, f'href="{reverse("home")}"')
+                    self.assertContains(response, reverse("operator:dashboard"))
+                    self.assertContains(response, reverse("analytics:dashboard"))
+                    self.assertNotContains(response, reverse("admin:index"))
+
+    def test_building_photos_and_credits(self):
+        from django.contrib.staticfiles import finders
+
+        photos = self.client.get(reverse("home")).context["photos"]
+        for photo in photos.values():
+            if photo["credit"]:
+                self.assertTrue(finders.find(photo["url"].removeprefix("/static/")))
+                self.assertTrue(photo["credit"]["source"].startswith("https://commons.wikimedia.org/"))
+                self.assertTrue(photo["credit"]["terms"].startswith("https://creativecommons.org/"))
+        kbtu = [p for p in photos.values() if p["key"].startswith("KBTU-")]
+        self.assertTrue(all(p["url"] and (p["credit"] or p["key"] in p["url"]) for p in kbtu))
+
+    def test_operator_dashboard_scope_and_write_permissions(self):
+        for username, expected in [("operator", 3), ("operator2", 2)]:
+            user = User.objects.get(username=username)
+            self.client.force_login(user)
+            response = self.client.get(reverse("operator:dashboard"))
+            self.assertTemplateUsed(response, "operator/dashboard.html")
+            self.assertEqual(len(response.context["parkings"]), expected)
+            self.assertEqual(response.context["counts"]["total"], ParkingSpot.objects.filter(
+                parking__operator=user).count())
+            for parking in Parking.objects.filter(operator__isnull=False):
+                manage = reverse("operator:parking", args=[parking.pk])
+                if parking.operator_id == user.pk:
+                    self.assertContains(response, manage)
+                    self.assertEqual(self.client.get(manage).status_code, 200)
+                    continue
+                self.assertNotContains(response, manage)
+                self.assertEqual(self.client.get(manage).status_code, 403)
+                for action, data in [
+                    (manage, {"price_per_hour": 1, "opening_hours": "24/7"}),
+                    (reverse("operator:capacity", args=[parking.pk]), {"total": 1, "ev": 0, "disabled": 0}),
+                    (reverse("operator:set_free", args=[parking.pk]), {"free": 0}),
+                    (reverse("parkings:report", args=[parking.spots.first().pk]), {"status": "occupied"}),
+                ]:
+                    self.assertEqual(self.client.post(action, data, HTTP_ACCEPT="application/json").status_code, 403)
+
     def test_seed_is_idempotent(self):
         call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
         self.assertEqual(Parking.objects.count(), 35)
@@ -128,6 +233,21 @@ class OperatorCabinetTests(TestCase):
         self.foreign = Parking.objects.create(name="Foreign", district=district, address="B", latitude=43.2,
                                               longitude=76.9, operator=self.other)
         ParkingSpot.objects.bulk_create(ParkingSpot(parking=self.parking, number=str(i)) for i in range(1, 11))
+
+    def test_operator_history_excludes_other_parking(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.analytics.models import OccupancySnapshot
+
+        self.client.force_login(self.operator)
+        for parking, free in [(self.parking, 7), (self.foreign, 0)]:
+            OccupancySnapshot.objects.create(parking=parking, timestamp=timezone.now() - timedelta(hours=1),
+                                             free_spots=free, total_spots=10)
+            StatusReport.objects.create(spot=parking.spots.first() or parking.spots.create(number="1"),
+                                        is_occupied=True, source=StatusReport.Source.OPERATOR)
+        response = self.client.get(reverse("operator:dashboard"))
+        self.assertEqual(response.context["load_chart"]["values"], [None] * 23 + [30])
+        self.assertEqual([r.spot.parking_id for r in response.context["recent_reports"]], [self.parking.pk])
 
     def test_dashboard_shows_only_own_parkings(self):
         self.client.force_login(self.operator)

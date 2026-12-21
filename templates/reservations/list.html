@@ -1,24 +1,23 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 {% block title %}{% trans 'My reservations' %} | AlmaPark{% endblock %}
 {% block content %}
+<section data-content="bookings">
 <h1>{% trans 'My reservations' %}</h1>
-<table class="table card">
-  <thead><tr><th>{% trans 'Parking' %}</th><th>{% trans 'Spot' %}</th><th>{% trans 'From' %}</th><th>{% trans 'Until' %}</th><th>{% trans 'Status' %}</th><th></th></tr></thead>
-  <tbody>
+<div class="account-items">
   {% for r in reservations %}
-  <tr>
-    <td><a href="{{ r.spot.parking.get_absolute_url }}">{{ r.spot.parking.name }}</a></td>
-    <td>#{{ r.spot.number }}</td>
-    <td>{{ r.start_time|date:"d.m H:i" }}</td>
-    <td>{{ r.end_time|date:"d.m H:i" }}</td>
-    <td>{{ r.get_status_display }}</td>
-    <td>{% if r.is_current %}
+  <article class="account-item{% if r.is_current %} current-booking{% endif %}">
+    <div class="booking-meta"><strong>{{ r.get_status_display }}</strong><span>{% trans 'Spot' %} #{{ r.spot.number }}</span></div>
+    <a href="{{ r.spot.parking.get_absolute_url }}" data-lat="{{ r.spot.parking.latitude|unlocalize }}" data-lng="{{ r.spot.parking.longitude|unlocalize }}" data-parking="{{ r.spot.parking_id }}">{{ r.spot.parking.name }}</a>
+    <p class="muted">{{ r.start_time|date:"d.m H:i" }} → {{ r.end_time|date:"d.m H:i" }}</p>
+    {% if r.is_current %}
+    <div class="booking-actions">
       <form method="post" action="{% url 'reservations:arrive' r.pk %}" class="inline">{% csrf_token %}<button class="button">{% trans 'I have arrived' %}</button></form>
       <form method="post" action="{% url 'reservations:cancel' r.pk %}" class="inline">{% csrf_token %}<button class="button danger">{% trans 'Cancel' %}</button></form>
-    {% endif %}</td>
-  </tr>
-  {% empty %}<tr><td colspan="6">{% trans 'No reservations yet. Open a parking and reserve a spot.' %}</td></tr>{% endfor %}
-  </tbody>
-</table>
+    </div>
+    {% endif %}
+  </article>
+  {% empty %}<p class="notice">{% trans 'No reservations yet. Open a parking and reserve a spot.' %}</p>{% endfor %}
+</div>
+</section>
 {% endblock %}

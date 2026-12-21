@@ -1,0 +1,50 @@
+/* Keep the layout stable while thumbnails load or the map refreshes. */
+.place-photo { margin:14px 0 0; position:relative }
+.place-photo img { display:block; width:100%; height:clamp(120px,18vh,175px); object-fit:cover; border-radius:16px }
+.place-photo figcaption { margin-top:5px; font-size:11px; color:#50617d }
+.place-photo a { color:#29549e; text-decoration:underline; text-underline-offset:2px }
+
+#parking-list[inert] { opacity:.64 }
+@media (prefers-reduced-motion:no-preference) {
+  #parking-list { transition:opacity 120ms ease }
+  :where(button, .button, .rail a, .tools a, .profile-header a, .quick label,
+         .result, .saved, .access-toggle input, .driver summary, .price-pin) {
+    transition:scale 160ms cubic-bezier(.2,.8,.3,1.25), background-color 160ms,
+               color 160ms, box-shadow 180ms, border-color 180ms;
+  }
+  :where(button:not(:disabled,#sheet-handle), .button, .rail a, .tools a,
+         .profile-header a, .quick label, .result, .saved, .driver summary):active {
+    scale:.965;
+    transition-duration:75ms;
+  }
+  .driver .price-pin:active { scale:.93 }
+  .access-toggle input::before { transition:transform 180ms cubic-bezier(.2,.8,.3,1.2) }
+  #map-filters summary::after { transition:transform 180ms ease }
+  .thumbnail img { transition:scale 320ms ease }
+  @media (hover:hover) {
+    .result:hover img { scale:1.08 }
+    .result:hover, .saved:hover { box-shadow:0 5px 14px #14396412 }
+    .button:not(:disabled):hover { box-shadow:0 4px 12px #1746b42b }
+    .rail a:hover svg, .profile-nav a:hover svg { translate:0 -2px }
+    .rail svg, .profile-nav svg { transition:translate 170ms ease }
+  }
+  .driver .tools.visible { transform-origin:top right; animation:ap-menu 190ms ease-out }
+  .driver [data-content], #selected .title-row, #selected [data-page]:not([hidden]),
+  #map-filters details[open] > :not(summary), .message {
+    animation:ap-reveal 190ms ease-out;
+  }
+  .rail a[aria-current] svg { animation:ap-pop 260ms ease-out }
+  @keyframes ap-menu {
+    from { opacity:0; transform:translateY(-6px) scale(.96) }
+    to { opacity:1; transform:none }
+  }
+  @keyframes ap-reveal {
+    from { opacity:0; transform:translateY(6px) }
+    to { opacity:1; transform:none }
+  }
+  @keyframes ap-pop {
+    0% { scale:.86 }
+    60% { scale:1.12 }
+    100% { scale:1 }
+  }
+}
