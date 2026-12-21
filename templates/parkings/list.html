@@ -3,22 +3,25 @@
 {% block title %}{% trans 'Parkings' %} | AlmaPark{% endblock %}
 {% block content %}
 <h1>{% trans 'Parkings' %}</h1>
-<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
-<form method="get" class="search">
-  <label class="sr-only" for="q">{% trans 'Search parking or district' %}</label>
-  <input id="q" name="q" value="{{ query }}" placeholder="{% trans 'Search parking or district' %}">
+<form method="get" class="filters card">
+  {% for field in form %}
+    <label>{% if field.field.widget.input_type == 'checkbox' %}{{ field }} {{ field.label }}{% else %}{{ field.label }}<br>{{ field }}{% endif %}</label>
+  {% endfor %}
   <button class="button">{% trans 'Search' %}</button>
+  <a href="{% url 'parkings:list' %}">{% trans 'Reset' %}</a>
 </form>
-{% if districts %}<section><h2>{% trans 'Districts' %}</h2><ul>{% for district in districts %}<li>{{ district.name }}</li>{% endfor %}</ul></section>{% endif %}
+{% if districts %}<section><h2>{% trans 'Districts' %}</h2><ul>{% for district in districts %}<li><a href="?district={{ district.pk }}">{{ district.name }}</a></li>{% endfor %}</ul></section>{% endif %}
+<p class="muted">{% blocktrans count counter=parkings|length %}{{ counter }} parking found{% plural %}{{ counter }} parkings found{% endblocktrans %}</p>
 <div class="cards">
   {% for parking in parkings %}
   <article class="card">
-    <p class="eyebrow">{{ parking.district.name }}</p>
+    <p class="eyebrow">{{ parking.district.name }} · {{ parking.get_parking_type_display }}</p>
     <h2>{{ parking.name }}</h2>
-    <p>{% trans 'Free spaces' %}: {{ parking.free }} / {{ parking.total }}</p>
-    <p>{{ parking.hourly_rate }} ₸ / {% trans 'hour' %}</p>
-    <a href="{% url 'parkings:detail' parking.pk %}">{% trans 'View details' %}</a>
+    <p class="muted">{{ parking.address }}</p>
+    <p><strong>{% trans 'Free spaces' %}: {{ parking.free }} / {{ parking.total }}</strong></p>
+    <p>{% if parking.price_per_hour %}{{ parking.price_per_hour|floatformat:0 }} ₸ / {% trans 'hour' %}{% else %}{% trans 'Free of charge' %}{% endif %} · {{ parking.opening_hours }}{% if parking.rating %} · ★ {{ parking.rating|floatformat:1 }}{% endif %}</p>
+    <a href="{{ parking.get_absolute_url }}">{% trans 'View details' %}</a>
   </article>
-  {% empty %}<p>{% trans 'No parkings found. Run seed_demo to populate the local database.' %}</p>{% endfor %}
+  {% empty %}<p>{% trans 'No parkings found.' %}</p>{% endfor %}
 </div>
 {% endblock %}

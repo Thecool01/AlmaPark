@@ -1,8 +1,24 @@
-from django.shortcuts import render
 from django.http import JsonResponse
+from django.shortcuts import render
+
+from apps.parkings.models import District, Parking
+
 
 def home(request):
-    return render(request, "core/home.html")
+    """Landing page with the live map."""
+    return render(request, "core/home.html", {
+        "districts": District.objects.all(),
+        "parking_types": Parking.Type.choices,
+    })
+
 
 def health(request):
-    return JsonResponse({"status": "ok", "version": "0.1.0"})
+    return JsonResponse({"status": "ok", "version": "1.0.0"})
+
+
+def permission_denied(request, exception=None):
+    return render(request, "403.html", status=403)
+
+
+def page_not_found(request, exception=None):
+    return render(request, "404.html", status=404)

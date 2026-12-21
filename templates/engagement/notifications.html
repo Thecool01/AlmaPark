@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Notifications' %} | AlmaPark{% endblock %}
+{% block content %}
+<h1>{% trans 'Notifications' %}</h1>
+{% if unread_count %}<form method="post" action="{% url 'engagement:mark_read' %}">{% csrf_token %}<button class="button">{% trans 'Mark all as read' %}</button></form>{% endif %}
+<ul class="list">
+{% for n in items %}
+  <li class="{% if not n.is_read %}unread{% endif %}">{{ n.message }}{% if n.parking %} — <a href="{{ n.parking.get_absolute_url }}">{{ n.parking.name }}</a>{% endif %} <small class="muted">{{ n.created_at|date:"d.m H:i" }}</small></li>
+{% empty %}<li>{% trans 'No notifications yet.' %}</li>{% endfor %}
+</ul>
+{% endblock %}

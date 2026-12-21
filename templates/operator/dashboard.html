@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Operator cabinet' %} | AlmaPark{% endblock %}
+{% block content %}
+<h1>{% trans 'Operator cabinet' %}</h1>
+{% if not parkings %}<p class="notice">{% trans 'No parkings are assigned to you yet. Ask an administrator.' %}</p>{% endif %}
+<div class="cards">
+  {% for p in parkings %}
+  <article class="card">
+    <p class="eyebrow">{{ p.district.name }}</p>
+    <h2>{{ p.name }}</h2>
+    <p><strong>{{ p.free }}</strong> {% trans 'free' %} · {{ p.occupied }} {% trans 'occupied' %} · {{ p.reserved }} {% trans 'reserved' %} · {{ p.total }} {% trans 'total' %}</p>
+    <a class="button" href="{% url 'operator:parking' p.pk %}">{% trans 'Manage' %}</a>
+  </article>
+  {% endfor %}
+</div>
+<section class="card">
+  <h2>{% trans 'Latest status updates' %}</h2>
+  <table class="table"><thead><tr><th>{% trans 'Time' %}</th><th>{% trans 'Spot' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Source' %}</th><th>{% trans 'User' %}</th></tr></thead><tbody>
+  {% for r in recent_reports %}<tr><td>{{ r.created_at|date:"H:i:s" }}</td><td>{{ r.spot }}</td><td>{% if r.is_occupied %}{% trans 'Occupied' %}{% else %}{% trans 'Free' %}{% endif %}</td><td>{{ r.get_source_display }}</td><td>{{ r.user.username|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5">—</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

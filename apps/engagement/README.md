@@ -1,5 +1,3 @@
-# Engagement
+# engagement
 
-Driver status reports, points, reviews, favourites and notifications.
-
-Status: planned, not implemented in v0.1. See `docs/BACKLOG.md`.
+Review, Favorite and Notification models. One review per user and parking; favourites trigger a notification when a full parking frees up.

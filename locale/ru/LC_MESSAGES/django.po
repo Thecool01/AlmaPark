@@ -1,115 +1,663 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AlmaPark 0.1\n"
+"Project-Id-Version: AlmaPark 1.0\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-msgid "Main navigation"
-msgstr "Основная навигация"
+msgid "%(counter)s parking found"
+msgid_plural "%(counter)s parkings found"
+msgstr[0] "Найдена %(counter)s парковка"
+msgstr[1] "Найдено %(counter)s парковки"
+msgstr[2] "Найдено %(counter)s парковок"
+msgstr[3] "Найдено %(counter)s парковок"
 
-msgid "Parkings"
-msgstr "Парковки"
+#, python-format
+msgid "%(n)s spots added."
+msgstr "Добавлено мест: %(n)s."
 
-msgid "Profile"
-msgstr "Профиль"
+#, python-format
+msgid "%(name)s: %(n)s physically free spots."
+msgstr "%(name)s: физически свободно мест — %(n)s."
+
+msgid "1 hour"
+msgstr "1 час"
+
+msgid "2 hours"
+msgstr "2 часа"
+
+msgid "3 hours"
+msgstr "3 часа"
+
+#, python-format
+msgid "A spot is free again at %(name)s!"
+msgstr "На парковке %(name)s снова есть свободное место!"
+
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+msgid "Active"
+msgstr "Активна"
+
+msgid "Active reservation"
+msgstr "Активная бронь"
+
+msgid "Active reservations"
+msgstr "Активные брони"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Add spots"
+msgstr "Добавить места"
+
+msgid "Add to favourites"
+msgstr "В избранное"
+
+msgid "Added to favourites."
+msgstr "Добавлено в избранное."
 
 msgid "Admin"
 msgstr "Админ-панель"
 
-msgid "Sign out"
-msgstr "Выйти"
-
-msgid "Sign in"
-msgstr "Войти"
-
-msgid "Language"
-msgstr "Язык"
-
-msgid "Apply"
-msgstr "Применить"
-
-msgid "Academic prototype"
-msgstr "Учебный прототип"
-
-msgid "Almaty parking project"
-msgstr "Проект парковок Алматы"
-
-msgid "Find your next parking spot."
-msgstr "Найдите парковочное место."
-
-msgid "Browse demonstration parking locations in Almaty."
-msgstr "Просмотрите демонстрационные парковки Алматы."
-
-msgid "Explore parkings"
-msgstr "Найти парковки"
-
-msgid "Create account"
-msgstr "Создать аккаунт"
-
-msgid ""
-"Demo data only. Availability is not connected to real parking facilities."
-msgstr ""
-"Только демонстрационные данные. Занятость не связана с реальными парковками."
-
-msgid "Username"
-msgstr "Имя пользователя"
-
-msgid "Role"
-msgstr "Роль"
-
-msgid "Points"
-msgstr "Баллы"
-
-msgid "Driver"
-msgstr "Водитель"
-
-msgid "Operator"
-msgstr "Оператор"
-
 msgid "Administrator"
 msgstr "Администратор"
 
-msgid "Shopping centre"
-msgstr "Торговый центр"
+msgid "All districts"
+msgstr "Все районы"
+
+msgid "All favourites"
+msgstr "Всё избранное"
+
+msgid "All types"
+msgstr "Все типы"
+
+msgid "Analytics"
+msgstr "Аналитика"
+
+msgid "Any spot"
+msgstr "Любое место"
+
+msgid "Average occupancy by hour (last 14 days)"
+msgstr "Средняя загрузка по часам (последние 14 дней)"
+
+msgid "Back to the map"
+msgstr "Вернуться к карте"
+
+msgid "Best rated"
+msgstr "Лучший рейтинг"
+
+#, python-format
+msgid "Best time to come: %(h)s:00 (%(v)s%% occupied)."
+msgstr "Лучшее время приехать: %(h)s:00 (занято %(v)s%%)."
+
+msgid "Busiest now"
+msgstr "Самые загруженные сейчас"
 
 msgid "Business centre"
 msgstr "Бизнес-центр"
 
-msgid "Street"
-msgstr "Улица"
+msgid "Cancel"
+msgstr "Отменить"
 
-msgid "Other"
-msgstr "Другое"
+msgid "Cancelled"
+msgstr "Отменена"
 
-msgid "Free"
-msgstr "Свободно"
+msgid "Cheapest first"
+msgstr "Сначала дешёвые"
 
-msgid "Occupied"
-msgstr "Занято"
+msgid "Check the reservation form."
+msgstr "Проверьте форму бронирования."
 
-msgid "Search parking or district"
-msgstr "Поиск парковки или района"
+msgid "Check the review form."
+msgstr "Проверьте форму отзыва."
 
-msgid "Search"
-msgstr "Поиск"
+msgid "Choose a duration from 1 to 3 hours."
+msgstr "Выберите длительность от 1 до 3 часов."
+
+msgid "City occupancy"
+msgstr "Загрузка по городу"
+
+msgid "Click a spot to report its status and earn 5 points."
+msgstr "Нажмите на место, чтобы отметить его статус и получить 5 баллов."
+
+msgid "Completed"
+msgstr "Завершена"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Current occupancy by district"
+msgstr "Текущая загрузка по районам"
+
+msgid "Current occupancy by parking type"
+msgstr "Текущая загрузка по типу парковки"
+
+msgid "Data sources today"
+msgstr "Источники данных сегодня"
+
+msgid "District"
+msgstr "Район"
 
 msgid "Districts"
 msgstr "Районы"
 
+msgid "Driver"
+msgstr "Водитель"
+
+msgid "Duration"
+msgstr "Длительность"
+
+msgid "EV charging"
+msgstr "Зарядка электромобиля"
+
+msgid "Edit profile"
+msgstr "Редактировать профиль"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Enter a valid number."
+msgstr "Введите корректное число."
+
+msgid "Enter the number from the barrier counter."
+msgstr "Введите число со счётчика шлагбаума."
+
+msgid "Favourites"
+msgstr "Избранное"
+
+msgid "For disabled drivers"
+msgstr "Для водителей с инвалидностью"
+
+msgid "Forecast for the next hours"
+msgstr "Прогноз на ближайшие часы"
+
+msgid "Free"
+msgstr "Свободно"
+
+msgid "Free of charge"
+msgstr "Бесплатно"
+
+msgid "Free parking in Almaty"
+msgstr "Свободные парковки в Алматы"
+
 msgid "Free spaces"
 msgstr "Свободные места"
 
-msgid "hour"
-msgstr "час"
+msgid "Free spots in the city now"
+msgstr "Свободных мест в городе сейчас"
+
+msgid "Free spots now"
+msgstr "Свободных мест сейчас"
+
+msgid "From"
+msgstr "С"
+
+msgid "I have arrived"
+msgstr "Я приехал(а)"
+
+msgid "In favourites"
+msgstr "В избранном"
+
+msgid "Invalid report."
+msgstr "Некорректный отчёт."
+
+msgid "Latest status updates"
+msgstr "Последние обновления статусов"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Manage"
+msgstr "Управлять"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "Mark all as read"
+msgstr "Отметить все как прочитанные"
+
+msgid "Max price, ₸/hour"
+msgstr "Макс. цена, ₸/час"
+
+msgid "Most free spots"
+msgstr "Больше свободных мест"
+
+msgid "My reservations"
+msgstr "Мои брони"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "New accounts are created with the Driver role."
+msgstr "Новые аккаунты создаются с ролью «Водитель»."
+
+msgid "No favourites yet. Press the heart on a parking page."
+msgstr "В избранном пока пусто. Нажмите на сердечко на странице парковки."
+
+msgid "No notifications yet."
+msgstr "Уведомлений пока нет."
+
+msgid "No parkings are assigned to you yet. Ask an administrator."
+msgstr "За вами пока не закреплены парковки. Обратитесь к администратору."
+
+msgid "No parkings found."
+msgstr "Парковки не найдены."
+
+msgid "No reservations yet. Open a parking and reserve a spot."
+msgstr "Броней пока нет. Откройте парковку и забронируйте место."
+
+msgid "No reviews yet."
+msgstr "Отзывов пока нет."
+
+msgid "Not enough history yet."
+msgstr "Пока недостаточно истории."
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+msgid "Occupancy, %"
+msgstr "Загрузка, %"
+
+msgid "Occupied"
+msgstr "Занято"
+
+msgid "Only drivers can reserve spots."
+msgstr "Бронировать места могут только водители."
+
+msgid "Only with free spots"
+msgstr "Только со свободными местами"
+
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Operator cabinet"
+msgstr "Кабинет оператора"
+
+msgid "Page not found."
+msgstr "Страница не найдена."
+
+msgid "Parking"
+msgstr "Парковка"
+
+msgid "Parking analytics"
+msgstr "Аналитика парковок"
+
+msgid "Parking details saved."
+msgstr "Данные парковки сохранены."
+
+msgid "Parkings"
+msgstr "Парковки"
+
+msgid "Points"
+msgstr "Баллы"
+
+msgid "Press a spot to switch it between free and occupied."
+msgstr "Нажмите на место, чтобы переключить его между «свободно» и «занято»."
+
+msgid "Price and opening hours"
+msgstr "Цена и часы работы"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Profile saved."
+msgstr "Профиль сохранён."
+
+msgid "Rating"
+msgstr "Оценка"
+
+msgid "Real Almaty locations, simulated occupancy for the demo"
+msgstr "Реальные парковки Алматы, загрузка симулируется для демо"
+
+msgid "Regular"
+msgstr "Обычное"
+
+msgid "Removed from favourites."
+msgstr "Удалено из избранного."
+
+msgid "Reservation cancelled."
+msgstr "Бронь отменена."
+
+msgid "Reservation not found."
+msgstr "Бронь не найдена."
+
+msgid "Reserve"
+msgstr "Забронировать"
+
+msgid "Reserve a spot"
+msgstr "Забронировать место"
+
+msgid "Reserved"
+msgstr "Забронировано"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Reviews"
+msgstr "Отзывы"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Search parking, address or district"
+msgstr "Поиск по парковке, адресу или району"
+
+msgid "Send review"
+msgstr "Отправить отзыв"
+
+msgid "Shopping mall"
+msgstr "Торговый центр"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Sign in to reserve a spot"
+msgstr "Войдите, чтобы забронировать место"
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "Simulator"
+msgstr "Симулятор"
+
+msgid "Sorry, there are no free spots."
+msgstr "К сожалению, свободных мест нет."
+
+msgid "Sort"
+msgstr "Сортировка"
+
+msgid "Source"
+msgstr "Источник"
+
+msgid "Spot"
+msgstr "Место"
+
+#, python-format
+msgid "Spot #%(n)s is reserved for you."
+msgstr "Место №%(n)s забронировано для вас."
+
+#, python-format
+msgid "Spot #%(number)s at %(name)s is reserved for you until %(time)s."
+msgstr ""
+"Место №%(number)s на парковке %(name)s забронировано для вас до %(time)s."
+
+msgid "Spot is free"
+msgstr "Место свободно"
+
+msgid "Spot is occupied"
+msgstr "Место занято"
+
+msgid "Spot type"
+msgstr "Тип места"
+
+msgid "Spots"
+msgstr "Места"
+
+msgid "Spots for disabled drivers"
+msgstr "Места для водителей с инвалидностью"
+
+msgid "Spots in real time"
+msgstr "Места в реальном времени"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Status reports"
+msgstr "Отчёты о статусе"
+
+msgid "Status updated."
+msgstr "Статус обновлён."
+
+msgid "Status updates today"
+msgstr "Обновлений статуса сегодня"
+
+msgid "Street parking"
+msgstr "Уличная парковка"
+
+msgid "Thank you for your review!"
+msgstr "Спасибо за отзыв!"
+
+msgid "Thank you! You earned 5 points."
+msgstr "Спасибо! Вы получили 5 баллов."
+
+msgid "Thanks, the status was already up to date."
+msgstr "Спасибо, статус уже был актуальным."
+
+msgid "This spot was just booked by someone else. Please try again."
+msgstr "Это место только что забронировал кто-то другой. Попробуйте ещё раз."
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Too many reports in the last hour. Please try again later."
+msgstr "Слишком много отчётов за последний час. Попробуйте позже."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Typical occupancy by hour"
+msgstr "Обычная загрузка по часам"
+
+msgid "Until"
+msgstr "До"
+
+msgid "Update occupancy"
+msgstr "Обновить загрузку"
+
+msgid "Updates every 5 seconds"
+msgstr "Обновляется каждые 5 секунд"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Username"
+msgstr "Логин"
+
+#, python-format
+msgid "Usually the busiest time is %(h)s:00 (%(v)s%% occupied)."
+msgstr "Обычно больше всего машин в %(h)s:00 (занято %(v)s%%)."
 
 msgid "View details"
 msgstr "Подробнее"
 
-msgid "No parkings found. Run seed_demo to populate the local database."
-msgstr "Парковок нет. Выполните seed_demo для заполнения локальной базы."
+msgid "Welcome to AlmaPark!"
+msgstr "Добро пожаловать в AlmaPark!"
 
-msgid "No spots available."
-msgstr "Парковочные места отсутствуют."
+msgid "Welcome! Your reservation is completed."
+msgstr "Добро пожаловать! Бронь завершена."
+
+msgid "You already have an active reservation."
+msgstr "У вас уже есть активная бронь."
+
+msgid "You do not have permission to open this page."
+msgstr "У вас нет прав для просмотра этой страницы."
+
+msgid "You have already reported this spot. Please wait a couple of minutes."
+msgstr "Вы уже отправляли отчёт об этом месте. Подождите пару минут."
+
+msgid "Your review was updated."
+msgstr "Ваш отзыв обновлён."
+
+msgid "address"
+msgstr "адрес"
+
+msgid "comment"
+msgstr "комментарий"
+
+msgid "created at"
+msgstr "создано"
+
+msgid "district"
+msgstr "район"
+
+msgid "districts"
+msgstr "районы"
+
+msgid "end time"
+msgstr "окончание"
+
+msgid "favorite"
+msgstr "избранное"
+
+msgid "favorites"
+msgstr "избранное"
+
+msgid "for disabled drivers"
+msgstr "для водителей с инвалидностью"
+
+msgid "free"
+msgstr "свободно"
+
+msgid "free / total"
+msgstr "свободно / всего"
+
+msgid "free spots"
+msgstr "свободных мест"
+
+msgid "hour"
+msgstr "час"
+
+msgid "latitude"
+msgstr "широта"
+
+msgid "longitude"
+msgstr "долгота"
+
+msgid "message"
+msgstr "сообщение"
+
+msgid "name"
+msgstr "название"
+
+msgid "notification"
+msgstr "уведомление"
+
+msgid "notifications"
+msgstr "уведомления"
+
+msgid "number"
+msgstr "номер"
+
+msgid "occupancy snapshot"
+msgstr "снимок загрузки"
+
+msgid "occupancy snapshots"
+msgstr "снимки загрузки"
+
+msgid "occupied"
+msgstr "занято"
+
+msgid "of"
+msgstr "из"
+
+msgid "opening hours"
+msgstr "часы работы"
+
+msgid "operator"
+msgstr "оператор"
+
+msgid "parking"
+msgstr "парковка"
+
+msgid "parking spot"
+msgstr "парковочное место"
+
+msgid "parking spots"
+msgstr "парковочные места"
+
+msgid "parkings"
+msgstr "парковки"
+
+msgid "points"
+msgstr "баллы"
+
+msgid "preferred language"
+msgstr "язык интерфейса"
+
+msgid "price per hour (KZT)"
+msgstr "цена за час (₸)"
+
+msgid "rating"
+msgstr "оценка"
+
+msgid "read"
+msgstr "прочитано"
+
+msgid "reservation"
+msgstr "бронь"
+
+msgid "reservations"
+msgstr "брони"
+
+msgid "reserved"
+msgstr "забронировано"
+
+msgid "review"
+msgstr "отзыв"
+
+msgid "reviews"
+msgstr "отзывы"
+
+msgid "role"
+msgstr "роль"
+
+msgid "source"
+msgstr "источник"
+
+msgid "spot"
+msgstr "место"
+
+msgid "spot type"
+msgstr "тип места"
+
+msgid "start time"
+msgstr "начало"
+
+msgid "status"
+msgstr "статус"
+
+msgid "status report"
+msgstr "отметка статуса"
+
+msgid "status reports"
+msgstr "отметки статуса"
+
+msgid "timestamp"
+msgstr "время"
+
+msgid "total"
+msgstr "всего"
+
+msgid "total spots"
+msgstr "всего мест"
+
+msgid "type"
+msgstr "тип"
+
+msgid "until"
+msgstr "до"
+
+msgid "updated at"
+msgstr "обновлено"
+
+msgid "user"
+msgstr "пользователь"
+
+msgid "what do you see?"
+msgstr "что вы видите?"
+
+msgid "₸/hour"
+msgstr "₸/час"

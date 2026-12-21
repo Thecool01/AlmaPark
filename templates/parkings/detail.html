@@ -1,12 +1,86 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block title %}{{ parking.name }} | AlmaPark{% endblock %}
 {% block content %}
 <a href="{% url 'parkings:list' %}">← {% trans 'Parkings' %}</a>
-<h1>{{ parking.name }}</h1>
-<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
-<p>{{ parking.district.name }} · {{ parking.hourly_rate }} ₸ / {% trans 'hour' %} · {{ parking.opening_hours }}</p>
-<div class="spot-grid">{% for spot in parking.spots.all %}
-<div class="spot {% if spot.occupancy == 'FREE' %}free{% else %}busy{% endif %}"><strong>{{ spot.number }}</strong><span>{{ spot.get_occupancy_display }}</span></div>
-{% empty %}<p>{% trans 'No spots available.' %}</p>{% endfor %}</div>
+<div class="title-row">
+  <div>
+    <h1>{{ parking.name }}</h1>
+    <p class="muted">{{ parking.address }} · {{ parking.district.name }} · {{ parking.get_parking_type_display }}</p>
+    <p>{% if parking.price_per_hour %}{{ parking.price_per_hour|floatformat:0 }} ₸ / {% trans 'hour' %}{% else %}{% trans 'Free of charge' %}{% endif %} · {{ parking.opening_hours }}{% if parking.average_rating %} · ★ {{ parking.average_rating }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'engagement:favorite' parking.pk %}">{% csrf_token %}
+      <button class="button secondary-button">{% if is_favorite %}♥ {% trans 'In favourites' %}{% else %}♡ {% trans 'Add to favourites' %}{% endif %}</button>
+    </form>
+    {% endif %}
+    {% if can_manage %}<a class="button" href="{% url 'operator:parking' parking.pk %}">{% trans 'Manage' %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>{% trans 'Spots in real time' %}: <span id="free-count">{{ parking.free }}</span> / {{ parking.total }} {% trans 'free' %}</h2>
+    <p class="legend"><span class="dot green"></span> {% trans 'Free' %} <span class="dot red"></span> {% trans 'Occupied' %} <span class="dot blue"></span> {% trans 'Reserved' %} · ♿ {% trans 'for disabled drivers' %} · ⚡ {% trans 'EV charging' %}</p>
+    <div id="spots" class="spot-grid" data-api-url="{% url 'api:parking' parking.pk %}"
+         data-report-url="{% url 'parkings:report' 0 %}" data-can-report="{{ user.is_authenticated|yesno:'1,0' }}">
+      {% for spot in spots %}<div class="spot {{ spot.state }}">{{ spot.number }}</div>{% endfor %}
+    </div>
+    {% if user.is_authenticated %}
+    <form method="post" id="report-form" class="report-panel" hidden>{% csrf_token %}
+      <p>{% trans 'Spot' %} #<strong id="report-number"></strong>: {% trans 'what do you see?' %}</p>
+      <button class="button" name="status" value="free">{% trans 'Spot is free' %}</button>
+      <button class="button danger" name="status" value="occupied">{% trans 'Spot is occupied' %}</button>
+    </form>
+    <p class="muted">{% trans 'Click a spot to report its status and earn 5 points.' %}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% trans 'Reserve a spot' %}</h2>
+    {% if user.is_authenticated and user.is_driver %}
+    <form method="post" action="{% url 'reservations:reserve' parking.pk %}" class="stack">{% csrf_token %}
+      {{ reservation_form.as_p }}
+      <button class="button">{% trans 'Reserve' %}</button>
+    </form>
+    {% elif user.is_authenticated %}
+    <p class="muted">{% trans 'Only drivers can reserve spots.' %}</p>
+    {% else %}
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% trans 'Sign in to reserve a spot' %}</a>
+    {% endif %}
+  </section>
+
+  <section class="card wide">
+    <h2>{% trans 'Typical occupancy by hour' %}</h2>
+    {% if forecast.has_data %}
+    <canvas id="profile-chart" height="110" data-label="{% trans 'Occupancy, %' %}"></canvas>
+    <p class="notice">
+      {% blocktrans with h=forecast.busiest_hour v=forecast.busiest_value %}Usually the busiest time is {{ h }}:00 ({{ v }}% occupied).{% endblocktrans %}
+      {% blocktrans with h=forecast.best_hour v=forecast.best_value %}Best time to come: {{ h }}:00 ({{ v }}% occupied).{% endblocktrans %}<br>
+      {% trans 'Forecast for the next hours' %}:
+      {% for hour, value in forecast.upcoming %}<strong>{{ hour }}:00</strong> — {{ value }}%{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    {{ forecast.profile|json_script:"profile-data" }}
+    {% else %}<p class="muted">{% trans 'Not enough history yet.' %}</p>{% endif %}
+  </section>
+
+  <section class="card wide">
+    <h2>{% trans 'Reviews' %}</h2>
+    {% if user.is_authenticated and user.is_driver %}
+    <form method="post" action="{% url 'engagement:review' parking.pk %}" class="stack">{% csrf_token %}
+      {{ review_form.as_p }}
+      <button class="button">{% trans 'Send review' %}</button>
+    </form>
+    {% endif %}
+    {% for r in reviews %}
+    <div class="review"><strong>{{ r.user.username }}</strong> <span class="stars">{% for i in "12345"|make_list %}{% if forloop.counter <= r.rating %}★{% endif %}{% endfor %}</span>
+      <p>{{ r.comment }}</p><small class="muted">{{ r.created_at|date:"d.m.Y H:i" }}</small></div>
+    {% empty %}<p class="muted">{% trans 'No reviews yet.' %}</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script src="{% static 'js/modules/parking_detail.js' %}"></script>
 {% endblock %}

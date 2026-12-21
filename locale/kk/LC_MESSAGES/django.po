@@ -1,118 +1,660 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AlmaPark 0.1\n"
+"Project-Id-Version: AlmaPark 1.0\n"
 "Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-msgid "Main navigation"
-msgstr "Негізгі навигация"
+msgid "%(counter)s parking found"
+msgid_plural "%(counter)s parkings found"
+msgstr[0] "%(counter)s тұрақ табылды"
+msgstr[1] "%(counter)s тұрақ табылды"
 
-msgid "Parkings"
-msgstr "Автотұрақтар"
+#, python-format
+msgid "%(n)s spots added."
+msgstr "Қосылған орын саны: %(n)s."
 
-msgid "Profile"
-msgstr "Профиль"
+#, python-format
+msgid "%(name)s: %(n)s physically free spots."
+msgstr "%(name)s: іс жүзінде бос орын саны — %(n)s."
+
+msgid "1 hour"
+msgstr "1 сағат"
+
+msgid "2 hours"
+msgstr "2 сағат"
+
+msgid "3 hours"
+msgstr "3 сағат"
+
+#, python-format
+msgid "A spot is free again at %(name)s!"
+msgstr "%(name)s тұрағында қайтадан бос орын бар!"
+
+msgid "A user with this email already exists."
+msgstr "Бұл email-мен пайдаланушы бар."
+
+msgid "Active"
+msgstr "Белсенді"
+
+msgid "Active reservation"
+msgstr "Белсенді брон"
+
+msgid "Active reservations"
+msgstr "Белсенді брондаулар"
+
+msgid "Add"
+msgstr "Қосу"
+
+msgid "Add spots"
+msgstr "Орын қосу"
+
+msgid "Add to favourites"
+msgstr "Таңдаулыларға қосу"
+
+msgid "Added to favourites."
+msgstr "Таңдаулыларға қосылды."
 
 msgid "Admin"
 msgstr "Әкімші панелі"
 
-msgid "Sign out"
-msgstr "Шығу"
-
-msgid "Sign in"
-msgstr "Кіру"
-
-msgid "Language"
-msgstr "Тіл"
-
-msgid "Apply"
-msgstr "Қолдану"
-
-msgid "Academic prototype"
-msgstr "Оқу прототипі"
-
-msgid "Almaty parking project"
-msgstr "Алматы автотұрақ жобасы"
-
-msgid "Find your next parking spot."
-msgstr "Көлік қоятын орынды табыңыз."
-
-msgid "Browse demonstration parking locations in Almaty."
-msgstr "Алматыдағы демонстрациялық автотұрақтарды қараңыз."
-
-msgid "Explore parkings"
-msgstr "Автотұрақтарды табу"
-
-msgid "Create account"
-msgstr "Тіркелу"
-
-msgid ""
-"Demo data only. Availability is not connected to real parking facilities."
-msgstr ""
-"Тек демонстрациялық деректер. Бос орындар нақты автотұрақтарға байланысты "
-"емес."
-
-msgid "Username"
-msgstr "Пайдаланушы аты"
-
-msgid "Role"
-msgstr "Рөл"
-
-msgid "Points"
-msgstr "Ұпайлар"
-
-msgid "Driver"
-msgstr "Жүргізуші"
-
-msgid "Operator"
-msgstr "Оператор"
-
 msgid "Administrator"
 msgstr "Әкімші"
 
-msgid "Shopping centre"
-msgstr "Сауда орталығы"
+msgid "All districts"
+msgstr "Барлық аудандар"
+
+msgid "All favourites"
+msgstr "Барлық таңдаулылар"
+
+msgid "All types"
+msgstr "Барлық түрлері"
+
+msgid "Analytics"
+msgstr "Талдау"
+
+msgid "Any spot"
+msgstr "Кез келген орын"
+
+msgid "Average occupancy by hour (last 14 days)"
+msgstr "Сағат бойынша орташа толуы (соңғы 14 күн)"
+
+msgid "Back to the map"
+msgstr "Картаға оралу"
+
+msgid "Best rated"
+msgstr "Ең жоғары рейтинг"
+
+#, python-format
+msgid "Best time to come: %(h)s:00 (%(v)s%% occupied)."
+msgstr "Келуге ең қолайлы уақыт: %(h)s:00 (%(v)s%% бос емес)."
+
+msgid "Busiest now"
+msgstr "Қазір ең толы"
 
 msgid "Business centre"
 msgstr "Бизнес орталығы"
 
-msgid "Street"
-msgstr "Көше"
+msgid "Cancel"
+msgstr "Бас тарту"
 
-msgid "Other"
-msgstr "Басқа"
+msgid "Cancelled"
+msgstr "Бас тартылды"
 
-msgid "Free"
-msgstr "Бос"
+msgid "Cheapest first"
+msgstr "Алдымен арзандары"
 
-msgid "Occupied"
-msgstr "Бос емес"
+msgid "Check the reservation form."
+msgstr "Брондау формасын тексеріңіз."
 
-msgid "Search parking or district"
-msgstr "Автотұрақты немесе ауданды іздеу"
+msgid "Check the review form."
+msgstr "Пікір формасын тексеріңіз."
 
-msgid "Search"
-msgstr "Іздеу"
+msgid "Choose a duration from 1 to 3 hours."
+msgstr "1-ден 3 сағатқа дейінгі ұзақтықты таңдаңыз."
+
+msgid "City occupancy"
+msgstr "Қала бойынша толуы"
+
+msgid "Click a spot to report its status and earn 5 points."
+msgstr "Орынның мәртебесін белгілеп, 5 ұпай алу үшін оны басыңыз."
+
+msgid "Completed"
+msgstr "Аяқталды"
+
+msgid "Create account"
+msgstr "Аккаунт жасау"
+
+msgid "Current occupancy by district"
+msgstr "Аудандар бойынша қазіргі толуы"
+
+msgid "Current occupancy by parking type"
+msgstr "Тұрақ түрі бойынша қазіргі толуы"
+
+msgid "Data sources today"
+msgstr "Бүгінгі дереккөздер"
+
+msgid "District"
+msgstr "Аудан"
 
 msgid "Districts"
 msgstr "Аудандар"
 
+msgid "Driver"
+msgstr "Жүргізуші"
+
+msgid "Duration"
+msgstr "Ұзақтығы"
+
+msgid "EV charging"
+msgstr "Электрокөлік зарядтау"
+
+msgid "Edit profile"
+msgstr "Профильді өңдеу"
+
+msgid "Email"
+msgstr "Эл. пошта"
+
+msgid "Enter a valid number."
+msgstr "Дұрыс сан енгізіңіз."
+
+msgid "Enter the number from the barrier counter."
+msgstr "Шлагбаум есептегішіндегі санды енгізіңіз."
+
+msgid "Favourites"
+msgstr "Таңдаулылар"
+
+msgid "For disabled drivers"
+msgstr "Мүмкіндігі шектеулі жүргізушілерге"
+
+msgid "Forecast for the next hours"
+msgstr "Алдағы сағаттарға болжам"
+
+msgid "Free"
+msgstr "Бос"
+
+msgid "Free of charge"
+msgstr "Тегін"
+
+msgid "Free parking in Almaty"
+msgstr "Алматыдағы бос тұрақтар"
+
 msgid "Free spaces"
 msgstr "Бос орындар"
 
-msgid "hour"
-msgstr "сағат"
+msgid "Free spots in the city now"
+msgstr "Қазір қаладағы бос орындар"
+
+msgid "Free spots now"
+msgstr "Қазір бос орындар"
+
+msgid "From"
+msgstr "Басталуы"
+
+msgid "I have arrived"
+msgstr "Мен келдім"
+
+msgid "In favourites"
+msgstr "Таңдаулыларда"
+
+msgid "Invalid report."
+msgstr "Есеп қате."
+
+msgid "Latest status updates"
+msgstr "Соңғы мәртебе жаңартулары"
+
+msgid "Main navigation"
+msgstr "Негізгі навигация"
+
+msgid "Manage"
+msgstr "Басқару"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "Mark all as read"
+msgstr "Барлығын оқылды деп белгілеу"
+
+msgid "Max price, ₸/hour"
+msgstr "Ең жоғары баға, ₸/сағ"
+
+msgid "Most free spots"
+msgstr "Бос орыны көп"
+
+msgid "My reservations"
+msgstr "Менің брондауларым"
+
+msgid "Name"
+msgstr "Атауы"
+
+msgid "New accounts are created with the Driver role."
+msgstr "Жаңа аккаунттар «Жүргізуші» рөлімен жасалады."
+
+msgid "No favourites yet. Press the heart on a parking page."
+msgstr "Таңдаулылар әзірге бос. Тұрақ бетіндегі жүрекшені басыңыз."
+
+msgid "No notifications yet."
+msgstr "Әзірге хабарландыру жоқ."
+
+msgid "No parkings are assigned to you yet. Ask an administrator."
+msgstr "Сізге әлі тұрақ бекітілмеген. Әкімшіге хабарласыңыз."
+
+msgid "No parkings found."
+msgstr "Тұрақтар табылмады."
+
+msgid "No reservations yet. Open a parking and reserve a spot."
+msgstr "Әзірге брон жоқ. Тұрақты ашып, орын брондаңыз."
+
+msgid "No reviews yet."
+msgstr "Әзірге пікір жоқ."
+
+msgid "Not enough history yet."
+msgstr "Тарих әлі жеткіліксіз."
+
+msgid "Notifications"
+msgstr "Хабарландырулар"
+
+msgid "Occupancy, %"
+msgstr "Толуы, %"
+
+msgid "Occupied"
+msgstr "Бос емес"
+
+msgid "Only drivers can reserve spots."
+msgstr "Орынды тек жүргізушілер брондай алады."
+
+msgid "Only with free spots"
+msgstr "Тек бос орындары барлар"
+
+msgid "Open"
+msgstr "Ашу"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Operator cabinet"
+msgstr "Оператор кабинеті"
+
+msgid "Page not found."
+msgstr "Бет табылмады."
+
+msgid "Parking"
+msgstr "Тұрақ"
+
+msgid "Parking analytics"
+msgstr "Тұрақтар талдауы"
+
+msgid "Parking details saved."
+msgstr "Тұрақ деректері сақталды."
+
+msgid "Parkings"
+msgstr "Тұрақтар"
+
+msgid "Points"
+msgstr "Ұпайлар"
+
+msgid "Press a spot to switch it between free and occupied."
+msgstr "Орынды бос және бос емес күйі арасында ауыстыру үшін басыңыз."
+
+msgid "Price and opening hours"
+msgstr "Бағасы және жұмыс уақыты"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Profile saved."
+msgstr "Профиль сақталды."
+
+msgid "Rating"
+msgstr "Баға"
+
+msgid "Real Almaty locations, simulated occupancy for the demo"
+msgstr "Алматының нақты тұрақтары, толуы демо үшін модельденеді"
+
+msgid "Regular"
+msgstr "Қарапайым"
+
+msgid "Removed from favourites."
+msgstr "Таңдаулылардан алынды."
+
+msgid "Reservation cancelled."
+msgstr "Брондаудан бас тартылды."
+
+msgid "Reservation not found."
+msgstr "Брон табылмады."
+
+msgid "Reserve"
+msgstr "Брондау"
+
+msgid "Reserve a spot"
+msgstr "Орынды брондау"
+
+msgid "Reserved"
+msgstr "Брондалған"
+
+msgid "Reset"
+msgstr "Тазалау"
+
+msgid "Reviews"
+msgstr "Пікірлер"
+
+msgid "Role"
+msgstr "Рөл"
+
+msgid "Save"
+msgstr "Сақтау"
+
+msgid "Search"
+msgstr "Іздеу"
+
+msgid "Search parking, address or district"
+msgstr "Тұрақ, мекенжай немесе аудан бойынша іздеу"
+
+msgid "Send review"
+msgstr "Пікір жіберу"
+
+msgid "Shopping mall"
+msgstr "Сауда орталығы"
+
+msgid "Sign in"
+msgstr "Кіру"
+
+msgid "Sign in to reserve a spot"
+msgstr "Орын брондау үшін кіріңіз"
+
+msgid "Sign out"
+msgstr "Шығу"
+
+msgid "Simulator"
+msgstr "Симулятор"
+
+msgid "Sorry, there are no free spots."
+msgstr "Өкінішке қарай, бос орын жоқ."
+
+msgid "Sort"
+msgstr "Сұрыптау"
+
+msgid "Source"
+msgstr "Дереккөз"
+
+msgid "Spot"
+msgstr "Орын"
+
+#, python-format
+msgid "Spot #%(n)s is reserved for you."
+msgstr "№%(n)s орын сізге брондалды."
+
+#, python-format
+msgid "Spot #%(number)s at %(name)s is reserved for you until %(time)s."
+msgstr "%(name)s тұрағындағы №%(number)s орын сізге %(time)s дейін брондалды."
+
+msgid "Spot is free"
+msgstr "Орын бос"
+
+msgid "Spot is occupied"
+msgstr "Орын бос емес"
+
+msgid "Spot type"
+msgstr "Орын түрі"
+
+msgid "Spots"
+msgstr "Орындар"
+
+msgid "Spots for disabled drivers"
+msgstr "Мүмкіндігі шектеулі жүргізушілерге арналған орындар"
+
+msgid "Spots in real time"
+msgstr "Нақты уақыттағы орындар"
+
+msgid "Status"
+msgstr "Мәртебе"
+
+msgid "Status reports"
+msgstr "Мәртебе туралы есептер"
+
+msgid "Status updated."
+msgstr "Мәртебе жаңартылды."
+
+msgid "Status updates today"
+msgstr "Бүгінгі мәртебе жаңартулары"
+
+msgid "Street parking"
+msgstr "Көше тұрағы"
+
+msgid "Thank you for your review!"
+msgstr "Пікіріңізге рахмет!"
+
+msgid "Thank you! You earned 5 points."
+msgstr "Рахмет! Сіз 5 ұпай алдыңыз."
+
+msgid "Thanks, the status was already up to date."
+msgstr "Рахмет, мәртебе онсыз да өзекті еді."
+
+msgid "This spot was just booked by someone else. Please try again."
+msgstr "Бұл орынды жаңа ғана басқа біреу брондады. Қайталап көріңіз."
+
+msgid "Time"
+msgstr "Уақыт"
+
+msgid "Too many reports in the last hour. Please try again later."
+msgstr "Соңғы сағатта есептер тым көп. Кейінірек қайталаңыз."
+
+msgid "Type"
+msgstr "Түрі"
+
+msgid "Typical occupancy by hour"
+msgstr "Сағат бойынша әдеттегі толуы"
+
+msgid "Until"
+msgstr "Аяқталуы"
+
+msgid "Update occupancy"
+msgstr "Толуды жаңарту"
+
+msgid "Updates every 5 seconds"
+msgstr "Әр 5 секунд сайын жаңартылады"
+
+msgid "User"
+msgstr "Пайдаланушы"
+
+msgid "Username"
+msgstr "Логин"
+
+#, python-format
+msgid "Usually the busiest time is %(h)s:00 (%(v)s%% occupied)."
+msgstr "Әдетте ең көп толатын уақыт — %(h)s:00 (%(v)s%% бос емес)."
 
 msgid "View details"
 msgstr "Толығырақ"
 
-msgid "No parkings found. Run seed_demo to populate the local database."
-msgstr ""
-"Автотұрақтар табылмады. Жергілікті базаны толтыру үшін seed_demo іске "
-"қосыңыз."
+msgid "Welcome to AlmaPark!"
+msgstr "AlmaPark-қа қош келдіңіз!"
 
-msgid "No spots available."
-msgstr "Тұрақ орындары жоқ."
+msgid "Welcome! Your reservation is completed."
+msgstr "Қош келдіңіз! Брон аяқталды."
+
+msgid "You already have an active reservation."
+msgstr "Сізде белсенді брондау бар."
+
+msgid "You do not have permission to open this page."
+msgstr "Бұл бетті ашуға құқығыңыз жоқ."
+
+msgid "You have already reported this spot. Please wait a couple of minutes."
+msgstr "Сіз бұл орын туралы хабарлап қойдыңыз. Бірнеше минут күтіңіз."
+
+msgid "Your review was updated."
+msgstr "Пікіріңіз жаңартылды."
+
+msgid "address"
+msgstr "мекенжайы"
+
+msgid "comment"
+msgstr "пікір мәтіні"
+
+msgid "created at"
+msgstr "жасалды"
+
+msgid "district"
+msgstr "аудан"
+
+msgid "districts"
+msgstr "аудандар"
+
+msgid "end time"
+msgstr "аяқталуы"
+
+msgid "favorite"
+msgstr "таңдаулы"
+
+msgid "favorites"
+msgstr "таңдаулылар"
+
+msgid "for disabled drivers"
+msgstr "мүмкіндігі шектеулі жүргізушілерге"
+
+msgid "free"
+msgstr "бос"
+
+msgid "free / total"
+msgstr "бос / барлығы"
+
+msgid "free spots"
+msgstr "бос орындар"
+
+msgid "hour"
+msgstr "сағат"
+
+msgid "latitude"
+msgstr "ендік"
+
+msgid "longitude"
+msgstr "бойлық"
+
+msgid "message"
+msgstr "хабарлама"
+
+msgid "name"
+msgstr "атауы"
+
+msgid "notification"
+msgstr "хабарландыру"
+
+msgid "notifications"
+msgstr "хабарландырулар"
+
+msgid "number"
+msgstr "нөмірі"
+
+msgid "occupancy snapshot"
+msgstr "толу жазбасы"
+
+msgid "occupancy snapshots"
+msgstr "толу жазбалары"
+
+msgid "occupied"
+msgstr "бос емес"
+
+msgid "of"
+msgstr "/"
+
+msgid "opening hours"
+msgstr "жұмыс уақыты"
+
+msgid "operator"
+msgstr "оператор"
+
+msgid "parking"
+msgstr "тұрақ"
+
+msgid "parking spot"
+msgstr "тұрақ орны"
+
+msgid "parking spots"
+msgstr "тұрақ орындары"
+
+msgid "parkings"
+msgstr "тұрақтар"
+
+msgid "points"
+msgstr "ұпайлар"
+
+msgid "preferred language"
+msgstr "интерфейс тілі"
+
+msgid "price per hour (KZT)"
+msgstr "сағаттық баға (₸)"
+
+msgid "rating"
+msgstr "баға"
+
+msgid "read"
+msgstr "оқылды"
+
+msgid "reservation"
+msgstr "брондау"
+
+msgid "reservations"
+msgstr "брондаулар"
+
+msgid "reserved"
+msgstr "брондалған"
+
+msgid "review"
+msgstr "пікір"
+
+msgid "reviews"
+msgstr "пікірлер"
+
+msgid "role"
+msgstr "рөлі"
+
+msgid "source"
+msgstr "дереккөз"
+
+msgid "spot"
+msgstr "орын"
+
+msgid "spot type"
+msgstr "орын түрі"
+
+msgid "start time"
+msgstr "басталуы"
+
+msgid "status"
+msgstr "мәртебе"
+
+msgid "status report"
+msgstr "мәртебе белгісі"
+
+msgid "status reports"
+msgstr "мәртебе белгілері"
+
+msgid "timestamp"
+msgstr "уақыт"
+
+msgid "total"
+msgstr "барлығы"
+
+msgid "total spots"
+msgstr "барлық орындар"
+
+msgid "type"
+msgstr "түрі"
+
+msgid "until"
+msgstr "дейін"
+
+msgid "updated at"
+msgstr "жаңартылды"
+
+msgid "user"
+msgstr "пайдаланушы"
+
+msgid "what do you see?"
+msgstr "не көріп тұрсыз?"
+
+msgid "₸/hour"
+msgstr "₸/сағ"

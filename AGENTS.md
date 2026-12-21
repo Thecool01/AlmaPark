@@ -8,7 +8,7 @@ This is a two-person academic Django project. Read README.md, docs/SRS.md and do
 - Use Django ORM, validation, CSRF-protected POST actions, permission checks and transactions for reservation/status-changing operations.
 - Physical occupancy and booking availability are separate. Only active, unexpired bookings block a free spot.
 - Public signup always creates a Driver. Operators must only manage their assigned facilities. Verify authorization in views and APIs.
-- All seed data is fictional and must be labelled as demo; never invent real-time city data.
+- Seed locations are real Almaty places; spot counts, prices and occupancy are demo values and must be labelled as simulated. Never present them as real-time city data.
 - Use Django i18n; new UI strings must be translatable. Kazakh language code is kk.
 - Commit schema migrations, not local databases. Never commit real credentials.
 - Run python manage.py check, python manage.py makemigrations --check --dry-run, and python manage.py test before completing a feature. Add focused tests.

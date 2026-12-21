@@ -1,19 +1,182 @@
-from django.db.models import Q, Count
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Avg, Exists, OuterRef, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
-from .models import District, Parking
+from apps.analytics.services import forecast
+from apps.engagement.forms import ReviewForm
+from apps.engagement.models import Favorite
+from apps.reservations.forms import ReservationForm
+
+from .forms import AddSpotsForm, FreeCountForm, OperatorParkingForm, ParkingFilterForm, ReportForm
+from .models import District, Parking, ParkingSpot, StatusReport
+from .services import (ReportRejected, attach_counts, can_manage, managed_parkings, set_free_count,
+                       set_spot_status, spot_states)
+
+
+def filter_parkings(params):
+    """Apply search + filters. Shared by the list page and the JSON API."""
+    form = ParkingFilterForm(params or None)
+    parkings = Parking.objects.select_related("district").annotate(rating=Avg("reviews__rating"))
+    form.is_valid()  # invalid fields are dropped; valid ones are still applied
+    data = getattr(form, "cleaned_data", {})
+    q = data.get("q", "").strip()
+    if q:
+        parkings = parkings.filter(Q(name__icontains=q) | Q(address__icontains=q) | Q(district__name__icontains=q))
+    if data.get("district"):
+        parkings = parkings.filter(district=data["district"])
+    if data.get("parking_type"):
+        parkings = parkings.filter(parking_type=data["parking_type"])
+    if data.get("max_price") is not None:
+        parkings = parkings.filter(price_per_hour__lte=data["max_price"])
+    for flag, spot_type in (("has_ev", "EV"), ("has_disabled", "DISABLED")):
+        if data.get(flag):
+            parkings = parkings.filter(Exists(ParkingSpot.objects.filter(parking=OuterRef("pk"), spot_type=spot_type)))
+    parkings = attach_counts(parkings)
+    if data.get("only_free"):
+        parkings = [p for p in parkings if p.free > 0]
+    sort = data.get("sort") or "name"
+    keys = {
+        "name": lambda p: p.name.lower(),
+        "free": lambda p: -p.free,
+        "price": lambda p: p.price_per_hour,
+        "rating": lambda p: -(p.rating or 0),
+    }
+    parkings.sort(key=keys[sort])
+    return form, parkings, q
+
 
 def parking_list(request):
-    query = request.GET.get("q", "").strip()[:100]
-    parkings = Parking.objects.select_related("district").annotate(
-        total=Count("spots"),
-        free=Count("spots", filter=Q(spots__occupancy="FREE")),
-    )
-    if query:
-        parkings = parkings.filter(Q(name__icontains=query) | Q(address__icontains=query) | Q(district__name__icontains=query))
+    form, parkings, query = filter_parkings(request.GET)
     districts = District.objects.filter(name__icontains=query) if query else District.objects.none()
-    return render(request, "parkings/list.html", {"parkings": parkings, "districts": districts, "query": query})
+    return render(request, "parkings/list.html", {
+        "form": form, "parkings": parkings, "districts": districts, "query": query})
+
 
 def parking_detail(request, pk):
-    parking = get_object_or_404(Parking.objects.select_related("district").prefetch_related("spots"), pk=pk)
-    return render(request, "parkings/detail.html", {"parking": parking})
+    parking = get_object_or_404(Parking.objects.select_related("district", "operator"), pk=pk)
+    attach_counts([parking])
+    user = request.user
+    return render(request, "parkings/detail.html", {
+        "parking": parking,
+        "spots": spot_states(parking),
+        "reviews": parking.reviews.select_related("user")[:20],
+        "review_form": ReviewForm(),
+        "reservation_form": ReservationForm(parking=parking),
+        "is_favorite": user.is_authenticated and Favorite.objects.filter(user=user, parking=parking).exists(),
+        "can_manage": can_manage(user, parking),
+        "forecast": forecast(parking),
+    })
+
+
+@login_required
+@require_POST
+def report_spot(request, spot_id):
+    """A driver (or the parking's operator) reports that a spot is free or occupied."""
+    spot = get_object_or_404(ParkingSpot.objects.select_related("parking"), pk=spot_id)
+    form = ReportForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, _("Invalid report."))
+        return redirect("parkings:detail", spot.parking_id)
+    occupied = form.cleaned_data["status"] == "occupied"
+    if can_manage(request.user, spot.parking):
+        source = StatusReport.Source.OPERATOR
+    elif request.user.is_driver:
+        source = StatusReport.Source.DRIVER
+    else:
+        raise PermissionDenied
+    try:
+        changed = set_spot_status(spot, occupied, source, request.user)
+    except ReportRejected as error:
+        messages.error(request, str(error))
+    else:
+        if not changed:
+            messages.info(request, _("Thanks, the status was already up to date."))
+        elif source == StatusReport.Source.DRIVER:
+            messages.success(request, _("Thank you! You earned 5 points."))
+        else:
+            messages.success(request, _("Status updated."))
+    next_url = request.POST.get("next", "")
+    if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}, request.is_secure()):
+        return redirect(next_url)
+    return redirect("parkings:detail", spot.parking_id)
+
+
+# ---------- Parking operator cabinet ----------
+
+def _operator_required(request):
+    if not request.user.is_authenticated:
+        return False
+    if not (request.user.is_operator or request.user.is_admin_role):
+        raise PermissionDenied
+    return True
+
+
+@login_required
+def operator_dashboard(request):
+    _operator_required(request)
+    parkings = attach_counts(managed_parkings(request.user).select_related("district"))
+    recent = (StatusReport.objects.filter(spot__parking__in=[p.pk for p in parkings])
+              .select_related("spot__parking", "user")[:15])
+    return render(request, "operator/dashboard.html", {"parkings": parkings, "recent_reports": recent})
+
+
+def _managed_parking(request, pk):
+    _operator_required(request)
+    parking = get_object_or_404(Parking, pk=pk)
+    if not can_manage(request.user, parking):
+        raise PermissionDenied
+    return parking
+
+
+@login_required
+def operator_parking(request, pk):
+    """Edit price and hours, set the free count, add spots, toggle single spots."""
+    parking = _managed_parking(request, pk)
+    form = OperatorParkingForm(request.POST or None, instance=parking)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Parking details saved."))
+        return redirect("operator:parking", pk)
+    attach_counts([parking])
+    return render(request, "operator/parking.html", {
+        "parking": parking, "form": form, "spots": spot_states(parking),
+        "free_form": FreeCountForm(initial={"free": parking.free}), "spots_form": AddSpotsForm(),
+    })
+
+
+@login_required
+@require_POST
+def operator_set_free(request, pk):
+    parking = _managed_parking(request, pk)
+    form = FreeCountForm(request.POST)
+    if form.is_valid():
+        free = set_free_count(parking, form.cleaned_data["free"], request.user)
+        messages.success(request, _("%(name)s: %(n)s physically free spots.") % {"name": parking.name, "n": free})
+    else:
+        messages.error(request, _("Enter a valid number."))
+    return redirect("operator:parking", pk)
+
+
+@login_required
+@require_POST
+def operator_add_spots(request, pk):
+    parking = _managed_parking(request, pk)
+    form = AddSpotsForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, _("Enter a valid number."))
+        return redirect("operator:parking", pk)
+    with transaction.atomic():
+        numbers = {int(n) for n in parking.spots.values_list("number", flat=True) if n.isdigit()}
+        start = max(numbers, default=0) + 1
+        count = form.cleaned_data["count"]
+        ParkingSpot.objects.bulk_create(
+            ParkingSpot(parking=parking, number=str(n), spot_type=form.cleaned_data["spot_type"])
+            for n in range(start, start + count))
+    messages.success(request, _("%(n)s spots added.") % {"n": count})
+    return redirect("operator:parking", pk)

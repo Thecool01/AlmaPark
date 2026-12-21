@@ -1,5 +1,3 @@
-# Reservations
+# reservations
 
-Booking, cancellation and expiry. Keep physical occupancy separate from reservation availability.
-
-Status: planned, not implemented in v0.1. See `docs/BACKLOG.md`.
+Reservation model and booking rules (`services.py`): 1–3 h bookings, one active per user and per spot, transactional, automatic expiry. Physical occupancy is not changed by a booking.

@@ -3,6 +3,8 @@
 {% block title %}{% trans 'Create account' %} | AlmaPark{% endblock %}
 {% block content %}
 <section class="form-panel"><h1>{% trans 'Create account' %}</h1>
+<p class="muted">{% trans 'New accounts are created with the Driver role.' %}</p>
 <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">{% trans 'Create account' %}</button></form>
+<p><a href="{% url 'login' %}">{% trans 'Sign in' %}</a></p>
 </section>
 {% endblock %}

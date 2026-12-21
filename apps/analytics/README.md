@@ -1,5 +1,3 @@
-# Analytics
+# analytics
 
-Synthetic occupancy history, charts and simple forecast.
-
-Status: planned, not implemented in v0.1. See `docs/BACKLOG.md`.
+OccupancySnapshot model, typical occupancy curves (`occupancy.py`), hourly profile and forecast (`services.py`) and the public dashboard.

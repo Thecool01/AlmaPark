@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{{ parking.name }} | {% trans 'Operator cabinet' %}{% endblock %}
+{% block content %}
+<a href="{% url 'operator:dashboard' %}">← {% trans 'Operator cabinet' %}</a>
+<h1>{{ parking.name }}</h1>
+<p><strong>{{ parking.free }}</strong> {% trans 'free' %} · {{ parking.occupied }} {% trans 'occupied' %} · {{ parking.reserved }} {% trans 'reserved' %} · {{ parking.total }} {% trans 'total' %}</p>
+<div class="detail-grid">
+  <section class="card">
+    <h2>{% trans 'Update occupancy' %}</h2>
+    <p class="muted">{% trans 'Enter the number from the barrier counter.' %}</p>
+    <form method="post" action="{% url 'operator:set_free' parking.pk %}" class="stack">{% csrf_token %}{{ free_form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
+  </section>
+  <section class="card">
+    <h2>{% trans 'Price and opening hours' %}</h2>
+    <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
+  </section>
+  <section class="card">
+    <h2>{% trans 'Add spots' %}</h2>
+    <form method="post" action="{% url 'operator:add_spots' parking.pk %}" class="stack">{% csrf_token %}{{ spots_form.as_p }}<button class="button">{% trans 'Add' %}</button></form>
+  </section>
+  <section class="card wide">
+    <h2>{% trans 'Spots' %}</h2>
+    <p class="muted">{% trans 'Press a spot to switch it between free and occupied.' %}</p>
+    <div class="spot-grid">
+    {% for s in spots %}
+      <form method="post" action="{% url 'parkings:report' s.id %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="hidden" name="status" value="{% if s.state == 'occupied' %}free{% else %}occupied{% endif %}">
+        <button class="spot {{ s.state }}" title="{{ s.state }}">{{ s.number }}</button>
+      </form>
+    {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

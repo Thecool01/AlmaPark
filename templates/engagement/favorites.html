@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Favourites' %} | AlmaPark{% endblock %}
+{% block content %}
+<h1>{% trans 'Favourites' %}</h1>
+<div class="cards">
+{% for p in parkings %}
+  <article class="card"><h2>{{ p.name }}</h2><p><strong>{{ p.free }} / {{ p.total }}</strong> {% trans 'free' %}</p><a href="{{ p.get_absolute_url }}">{% trans 'View details' %}</a></article>
+{% empty %}<p>{% trans 'No favourites yet. Press the heart on a parking page.' %}</p>{% endfor %}
+</div>
+{% endblock %}

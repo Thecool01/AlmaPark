@@ -3,21 +3,54 @@
 **Urban Parking Management and Reservation System**  
 Basics of Information Systems · KBTU · Final Project
 
-A modular Django web application for discovering and managing parking in Almaty.
-The current release is **v0.1.0 (starter)** — not the finished exam project.
-All availability, prices and locations in the sample catalogue are synthetic demo data.
+A modular Django web application that shows free parking spots in Almaty in real time,
+lets drivers reserve spots and report occupancy, gives parking operators a cabinet and
+administrators a full admin panel, and analyses occupancy with a simple forecast.
 
-## Current state
+Release **v1.0.0**. Parking locations are real Almaty places (coordinates approximate);
+spot counts, prices and occupancy are demo values. Occupancy comes from drivers,
+operators and, for the demo, the built-in simulator.
 
-- Working: Django configuration, SQLite, custom user model, registration, login and logout, profile, demo parking catalogue, parking and district search, spot details, and Django Admin CRUD for the starter models.
-- Starter UI: responsive page templates, three-language switch (EN, RU, KK) with editable translation catalogs. Demo records are not translated.
-- Planned: interactive map and polling, reservation and expiry logic, operator dashboard, driver status reports, notifications, reviews, favorites, analytics, simulation, and expanded admin access rules.
+## Features
+
+| Area | What works |
+| --- | --- |
+| Map | Leaflet map with colour-coded markers, auto-refresh every 5 s, filters |
+| Search | Name, address, district; filters by district, type, max price, free spots, EV, disabled spots; sorting |
+| Real-time spots | Spot grid per parking (free / occupied / reserved), refreshes every 3 s |
+| Reservations | Book 1–3 h (optionally EV/disabled spot), cancel, "I have arrived", automatic expiry |
+| Driver reports | Report a spot free/occupied, +5 points, spam protection (cooldown + hourly limit) |
+| Reviews & favourites | 1–5 ★ reviews (one per parking), favourites, notification when a full favourite frees up |
+| Notifications | In-app notifications in the user's language, unread counter |
+| Operator cabinet | Only own parkings: set free count from the barrier counter, toggle spots, edit price/hours, add spots |
+| Admin panel | Django admin, CRUD for all 10 entities, search/filters, review moderation; ADMIN role only |
+| Analytics | City occupancy, by type and district, data sources, busiest/best rated, hourly profile and forecast |
+| API | `GET /api/parkings/` (same filters as search) and `GET /api/parkings/<id>/` (JSON, read-only) |
+| Languages | English, Russian, Kazakh (switcher + per-user preferred language) |
+| Simulator | `python manage.py simulate` keeps the map live during the demo |
+
+### Roles (actors)
+
+- **Guest** — map, search, parking pages, analytics.
+- **Driver** — everything a guest can do plus reservations, reports, reviews, favourites, notifications, profile.
+- **Parking operator** — operator cabinet for the parkings assigned to them.
+- **Administrator** — admin panel and every operator cabinet.
+- **Simulator (system)** — changes spot statuses for the demo.
+
+## Project structure
+
+    config/            settings, URLs
+    apps/accounts      User (role, preferred_language, points), registration, profile, admin access
+    apps/parkings      District, Parking, ParkingSpot, StatusReport; search, map API, operator cabinet,
+                       seed_demo and simulate commands
+    apps/reservations  Reservation; booking rules and expiry
+    apps/engagement    Review, Favorite, Notification
+    apps/analytics     OccupancySnapshot; occupancy model, hourly profile, forecast, dashboard
+    templates/, static/, locale/   basic UI, vendored Leaflet and Chart.js, EN/RU/KK catalogs
 
 ## Local setup
 
 Requires Python 3.12 (recommended) and Git.
-
-Clone the shared repository (replace the URL with the actual repository URL), or unpack the starter archive:
 
     git clone https://github.com/Thecool01/AlmaPark.git
     cd AlmaPark
@@ -38,17 +71,41 @@ Then, on any platform:
     python -m pip install -r requirements.txt
     python manage.py migrate
     python manage.py seed_demo
-    python manage.py createsuperuser
     python manage.py runserver
 
-- Website: http://127.0.0.1:8000/
-- Catalogue: http://127.0.0.1:8000/parkings/
-- Admin: http://127.0.0.1:8000/admin/
-- Health endpoint: http://127.0.0.1:8000/health/
+In a second terminal (optional, makes the map "live"):
 
-Use a locally chosen username and password for the superuser. No real credentials are included.
-If activation is restricted on Windows, call .venv\Scripts\python.exe directly instead.
-The defaults are for local development only; do not expose the development server to the internet.
+    python manage.py simulate --interval 3        # add --rush to fill parkings for the demo
+
+- Website / map: http://127.0.0.1:8000/
+- Parkings and search: http://127.0.0.1:8000/parkings/
+- Analytics: http://127.0.0.1:8000/analytics/
+- Operator cabinet: http://127.0.0.1:8000/operator/
+- Admin: http://127.0.0.1:8000/admin/
+- API: http://127.0.0.1:8000/api/parkings/
+- Health: http://127.0.0.1:8000/health/
+
+### Demo accounts
+
+`seed_demo` creates `admin`, `operator` (Dostyk Plaza, Esentai Mall), `operator2` (KBTU) and drivers
+`driver`, `aigerim`, `nurlan`, `dana`. In DEBUG mode their password is `almapark123`; otherwise set
+`ALMAPARK_DEMO_PASSWORD` or pass `--password`. These accounts are for local demos only.
+`python manage.py seed_demo --reset` recreates parkings and history.
+
+If you had a database from v0.1, delete `db.sqlite3` first: the migrations were recreated for v1.0.
+
+## Security
+
+- Role checks in every view: operators manage only their own parkings, the admin panel is limited to the ADMIN role,
+  public sign-up always creates a Driver, other roles never keep staff rights.
+- All state changes are POST with CSRF tokens; the API is read-only (GET).
+- Form validation for every input; database constraints: one active reservation per spot and per user,
+  rating 1–5, one review per user and parking, unique spot numbers.
+- Reservations run in transactions with row locks; double booking also fails at database level.
+- Driver reports: 2-minute cooldown per spot and 20 reports per hour per user.
+- Output escaping in templates; the map and spot grid build DOM nodes with `textContent`; open-redirect check on `next`.
+- Secrets and hosts from environment variables (`.env.example`); secure cookies, HSTS and SSL redirect when `DJANGO_DEBUG=0`;
+  `X-Frame-Options: DENY`, `nosniff`, strict referrer policy.
 
 ## Verify changes
 
@@ -72,6 +129,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and pull requests.
 - [Development backlog](docs/BACKLOG.md)
 - [Deployment notes](docs/DEPLOYMENT.md)
 
-## Planned scope
+## Future development
 
-The final demo should show a driver finding and reserving a spot, an operator managing a parking facility and an admin managing records. No real payments, cameras, municipal integration, or vehicle plate data are needed for the exam.
+Cameras and IoT sensors at entrances, connected-car data, online payment, municipal parking integration,
+native mobile apps and ML-based forecasting.

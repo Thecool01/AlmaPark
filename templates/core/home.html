@@ -1,18 +1,33 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
-<section class="hero">
-  <div>
-    <p class="eyebrow">{% trans 'Almaty parking project' %}</p>
-    <h1>{% trans 'Find your next parking spot.' %}</h1>
-    <p class="lead">{% trans 'Browse demonstration parking locations in Almaty.' %}</p>
-    <a class="button" href="{% url 'parkings:list' %}">{% trans 'Explore parkings' %}</a>
-    {% if not user.is_authenticated %}<a class="secondary" href="{% url 'register' %}">{% trans 'Create account' %}</a>{% endif %}
-  </div>
-  <div class="prototype-art" aria-hidden="true">
-    <span>P</span>
-    <div class="spaces"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
+<section class="map-layout">
+  <aside class="map-sidebar card">
+    <h1 class="h-small">{% trans 'Free parking in Almaty' %}</h1>
+    <p class="muted">{% trans 'Updates every 5 seconds' %}</p>
+    <form id="map-filters" class="stack">
+      <input name="q" placeholder="{% trans 'Search parking, address or district' %}" maxlength="100">
+      <select name="district">
+        <option value="">{% trans 'All districts' %}</option>
+        {% for d in districts %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}
+      </select>
+      <select name="parking_type">
+        <option value="">{% trans 'All types' %}</option>
+        {% for value, label in parking_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <label><input type="checkbox" name="only_free"> {% trans 'Only with free spots' %}</label>
+    </form>
+    <p class="legend"><span class="dot green"></span> &gt;30% {% trans 'free' %} <span class="dot yellow"></span> 10–30% <span class="dot red"></span> &lt;10%</p>
+    <div id="parking-list" class="parking-list" aria-live="polite"></div>
+  </aside>
+  <div id="map" class="map"
+       data-api-url="{% url 'api:parkings' %}"
+       data-label-free="{% trans 'free' %}" data-label-of="{% trans 'of' %}"
+       data-label-open="{% trans 'Open' %}" data-label-hour="{% trans '₸/hour' %}"></div>
 </section>
-<p class="notice">{% trans 'Demo data only. Availability is not connected to real parking facilities.' %}</p>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/modules/map.js' %}"></script>
 {% endblock %}

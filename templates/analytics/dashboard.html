@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block title %}{% trans 'Analytics' %} | AlmaPark{% endblock %}
+{% block content %}
+<h1>{% trans 'Parking analytics' %}</h1>
+<div class="cards stats">
+  <div class="card"><p class="muted">{% trans 'Parkings' %}</p><p class="big">{{ parkings|length }}</p></div>
+  <div class="card"><p class="muted">{% trans 'Free spots in the city now' %}</p><p class="big">{{ free_spots }} / {{ total_spots }}</p></div>
+  <div class="card"><p class="muted">{% trans 'City occupancy' %}</p><p class="big">{{ city_busy }}%</p></div>
+  <div class="card"><p class="muted">{% trans 'Status updates today' %}</p><p class="big">{{ reports_today }}</p></div>
+  <div class="card"><p class="muted">{% trans 'Active reservations' %}</p><p class="big">{{ active_reservations }}</p></div>
+</div>
+<div class="detail-grid">
+  <section class="card wide">
+    <form method="get"><label>{% trans 'Parking' %}
+      <select name="parking" class="autosubmit">{% for p in parkings %}<option value="{{ p.pk }}"{% if p.pk == selected.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+      <noscript><button class="button">OK</button></noscript>
+    </form>
+    <h2>{% trans 'Average occupancy by hour (last 14 days)' %}</h2>
+    <canvas id="hour-chart" height="110"></canvas>
+    {% if forecast %}<p class="notice">
+      {% blocktrans with h=forecast.best_hour v=forecast.best_value %}Best time to come: {{ h }}:00 ({{ v }}% occupied).{% endblocktrans %}
+      {% blocktrans with h=forecast.busiest_hour v=forecast.busiest_value %}Usually the busiest time is {{ h }}:00 ({{ v }}% occupied).{% endblocktrans %}<br>
+      {% trans 'Forecast for the next hours' %}: {% for hour, value in forecast.upcoming %}<strong>{{ hour }}:00</strong> — {{ value }}%{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>{% endif %}
+  </section>
+  <section class="card"><h2>{% trans 'Current occupancy by parking type' %}</h2><canvas id="type-chart"></canvas></section>
+  <section class="card"><h2>{% trans 'Current occupancy by district' %}</h2><canvas id="district-chart"></canvas></section>
+  <section class="card"><h2>{% trans 'Data sources today' %}</h2><canvas id="source-chart"></canvas></section>
+  <section class="card"><h2>{% trans 'Busiest now' %}</h2><ol>{% for p in busiest %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a> — {{ p.percent_busy }}%</li>{% endfor %}</ol>
+    <h2>{% trans 'Best rated' %}</h2><ol>{% for p in top_rated %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a> — ★ {{ p.rating|floatformat:1 }}</li>{% endfor %}</ol></section>
+</div>
+{{ forecast.profile|json_script:"profile-data" }}
+{{ type_labels|json_script:"type-labels" }}{{ type_values|json_script:"type-values" }}
+{{ district_labels|json_script:"district-labels" }}{{ district_values|json_script:"district-values" }}
+{{ source_labels|json_script:"source-labels" }}{{ source_values|json_script:"source-values" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script src="{% static 'js/modules/analytics.js' %}"></script>
+{% endblock %}

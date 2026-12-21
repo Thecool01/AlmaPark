@@ -2,8 +2,24 @@
 {% load i18n %}
 {% block title %}{% trans 'Profile' %} | AlmaPark{% endblock %}
 {% block content %}
-<section class="form-panel">
 <h1>{% trans 'Profile' %}</h1>
-<dl><dt>{% trans 'Username' %}</dt><dd>{{ user.username }}</dd><dt>{% trans 'Role' %}</dt><dd>{% if user.is_superuser %}{% trans 'Administrator' %}{% else %}{{ user.get_role_display }}{% endif %}</dd><dt>{% trans 'Points' %}</dt><dd>{{ user.points }}</dd></dl>
-</section>
+<div class="detail-grid">
+  <section class="card">
+    <dl>
+      <dt>{% trans 'Username' %}</dt><dd>{{ user.username }}</dd>
+      <dt>{% trans 'Role' %}</dt><dd>{{ user.get_role_display }}</dd>
+      <dt>{% trans 'Points' %}</dt><dd>{{ user.points }} ★</dd>
+      <dt>{% trans 'Status reports' %}</dt><dd>{{ report_count }}</dd>
+      <dt>{% trans 'Reviews' %}</dt><dd>{{ review_count }}</dd>
+    </dl>
+    {% if active_reservation %}<p class="notice">{% trans 'Active reservation' %}: {{ active_reservation.spot }} — {% trans 'until' %} {{ active_reservation.end_time|date:"H:i" }} · <a href="{% url 'reservations:list' %}">{% trans 'My reservations' %}</a></p>{% endif %}
+    <h2>{% trans 'Favourites' %}</h2>
+    <ul>{% for f in favorites %}<li><a href="{{ f.parking.get_absolute_url }}">{{ f.parking.name }}</a></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul>
+    <a href="{% url 'engagement:favorites' %}">{% trans 'All favourites' %}</a>
+  </section>
+  <section class="card">
+    <h2>{% trans 'Edit profile' %}</h2>
+    <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="button">{% trans 'Save' %}</button></form>
+  </section>
+</div>
 {% endblock %}
