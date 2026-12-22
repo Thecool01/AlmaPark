@@ -29,7 +29,7 @@ def filter_parkings(params):
     data = getattr(form, "cleaned_data", {})
     q = data.get("q", "").strip()
     if q:
-        parkings = parkings.filter(Q(name__icontains=q) | Q(address__icontains=q) | Q(district__name__icontains=q))
+        parkings = parkings.filter(Q(name__icontains=q) | Q(address__icontains=q) | Q(district__in=District.matching(q)))
     if data.get("district"):
         parkings = parkings.filter(district=data["district"])
     if data.get("covered"):
@@ -62,7 +62,7 @@ def parking_list(request):
     searched = any(value.strip() for value in request.GET.values())
     if not (searched or show_all):
         parkings = []
-    districts = District.objects.filter(name__icontains=query) if query else District.objects.none()
+    districts = District.matching(query) if query else District.objects.none()
     return render(request, "parkings/list.html", {
         "form": form, "parkings": parkings, "districts": districts, "query": query,
         "searched": searched or show_all})

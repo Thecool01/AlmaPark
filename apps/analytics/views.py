@@ -30,7 +30,7 @@ def dashboard(request):
     by_type, by_district = defaultdict(list), defaultdict(list)
     for p in parkings:
         by_type[str(p.get_parking_type_display())].append(p.percent_busy)
-        by_district[p.district.name].append(p.percent_busy)
+        by_district[str(p.district)].append(p.percent_busy)
     avg = lambda values: round(sum(values) / len(values)) if values else 0  # noqa: E731
 
     today = timezone.localdate()

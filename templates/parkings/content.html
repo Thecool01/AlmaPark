@@ -5,7 +5,7 @@
 <div class="title-row">
   <div>
     <h1>{{ parking.name }}</h1>
-    <p class="muted">{{ parking.address }} · {{ parking.district.name }} · {{ parking.get_parking_type_display }}</p>
+    <p class="muted">{{ parking.address }} · {{ parking.district }} · {{ parking.get_parking_type_display }}</p>
     {% if not panel %}<p>{% if parking.price_per_hour %}{{ parking.price_per_hour|floatformat:0 }} ₸ / {% trans 'hour' %}{% else %}{% trans 'Free of charge' %}{% endif %} · {{ parking.opening_hours }}{% if parking.average_rating %} · ★ {{ parking.average_rating }}{% endif %}</p>{% endif %}
   </div>
   <div class="actions">

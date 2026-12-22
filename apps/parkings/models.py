@@ -3,7 +3,19 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Avg
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
+
+
+DISTRICT_NAMES = (
+    gettext_noop("Alatau"),
+    gettext_noop("Almaly"),
+    gettext_noop("Auezov"),
+    gettext_noop("Bostandyk"),
+    gettext_noop("Medeu"),
+    gettext_noop("Nauryzbay"),
+    gettext_noop("Turksib"),
+    gettext_noop("Zhetysu"),
+)
 
 
 class District(models.Model):
@@ -14,8 +26,14 @@ class District(models.Model):
         verbose_name = _("district")
         verbose_name_plural = _("districts")
 
+    @classmethod
+    def matching(cls, query):
+        term = query.casefold()
+        names = [name for name in DISTRICT_NAMES if term in gettext(name).casefold()]
+        return cls.objects.filter(models.Q(name__icontains=query) | models.Q(name__in=names))
+
     def __str__(self):
-        return self.name
+        return gettext(self.name) if self.name in DISTRICT_NAMES else self.name
 
 
 class Parking(models.Model):

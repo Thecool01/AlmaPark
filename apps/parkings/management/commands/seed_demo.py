@@ -23,9 +23,9 @@ from apps.accounts.models import User
 from apps.analytics.models import OccupancySnapshot
 from apps.analytics.occupancy import expected_occupancy
 from apps.engagement.models import Favorite, Notification, Review
-from apps.parkings.models import District, Parking, ParkingSpot
+from apps.parkings.models import DISTRICT_NAMES, District, Parking, ParkingSpot
 
-DISTRICTS = ["Alatau", "Almaly", "Auezov", "Bostandyk", "Medeu", "Nauryzbay", "Turksib", "Zhetysu"]
+DISTRICTS = DISTRICT_NAMES
 
 # name, address, district, lat, lng, type, demo price per hour (KZT), hours, spots, demo operator login
 PARKINGS = [
