@@ -78,3 +78,16 @@ Add Reservation next so the implemented model reaches five entities. Create fina
 | /analytics/ | Analytics (planned) |
 
 Use Django forms/POST and CSRF for all state-changing actions. Do not publish real availability claims.
+
+## Physical IoT proof of concept (separate from the web application)
+
+The team built a standalone mini-parking model with an ESP32, HC-SR04 ultrasonic
+distance sensing and red/green LED indication. The model demonstrates the
+physical FREE/OCCUPIED signal locally; it does not currently transmit readings
+to Django, PostgreSQL or the deployed website. The KBTU sensor-style interface
+continues to use demonstration data.
+
+A future integration would link authenticated device events to the corresponding
+ParkingSpot, validate and persist physical occupancy and record the event source.
+Reservation state remains separate. See [IoT prototype](IOT_PROTOTYPE.md) for
+demonstration steps, limitations and proposed integration.
