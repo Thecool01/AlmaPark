@@ -133,12 +133,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and pull requests.
 - [Architecture / SDD](docs/SDD.md)
 - [Exam checklist](docs/EXAM_CHECKLIST.md)
 - [Development backlog](docs/BACKLOG.md)
+- [ESP32 / HC-SR04 physical parking prototype](docs/IOT_PROTOTYPE.md)
 - [Deployment to PythonAnywhere](docs/DEPLOYMENT.md)
 
 ## Future development
 
-Cameras and IoT sensors at entrances, connected-car data, online payment, municipal parking integration,
-native mobile apps and ML-based forecasting.
+The team has built a standalone ESP32 + HC-SR04 parking-space occupancy demonstrator with red/green LED feedback. It is not connected to the live Django application; the website still uses demo occupancy. See [the IoT prototype](docs/IOT_PROTOTYPE.md).
+
+Future development includes authenticated sensor integration, cameras and entrance counters, connected-car data, online payment, municipal parking integration, native mobile apps and ML-based forecasting.
 
 ## Driver desktop parking photos
 
