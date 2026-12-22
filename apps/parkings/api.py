@@ -14,7 +14,7 @@ from .views import filter_parkings
 
 def _parking_json(p):
     return {
-        "id": p.id, "name": p.name, "address": p.address, "district": p.district.name,
+        "id": p.id, "name": p.name, "address": p.address, "district": str(p.district),
         "lat": float(p.latitude), "lng": float(p.longitude),
         "type": p.parking_type, "type_label": str(p.get_parking_type_display()),
         "price": float(p.price_per_hour), "opening_hours": p.opening_hours,

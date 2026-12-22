@@ -855,3 +855,27 @@ msgstr "Кері байланыс"
 msgctxt "map navigation"
 msgid "Admin"
 msgstr "Әкімші"
+
+msgid "Alatau"
+msgstr "Алатау"
+
+msgid "Almaly"
+msgstr "Алмалы"
+
+msgid "Auezov"
+msgstr "Әуезов"
+
+msgid "Bostandyk"
+msgstr "Бостандық"
+
+msgid "Medeu"
+msgstr "Медеу"
+
+msgid "Nauryzbay"
+msgstr "Наурызбай"
+
+msgid "Turksib"
+msgstr "Түрксіб"
+
+msgid "Zhetysu"
+msgstr "Жетісу"

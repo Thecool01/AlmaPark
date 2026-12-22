@@ -856,3 +856,27 @@ msgstr "Обратная связь"
 msgctxt "map navigation"
 msgid "Admin"
 msgstr "Админ"
+
+msgid "Alatau"
+msgstr "Алатауский"
+
+msgid "Almaly"
+msgstr "Алмалинский"
+
+msgid "Auezov"
+msgstr "Ауэзовский"
+
+msgid "Bostandyk"
+msgstr "Бостандыкский"
+
+msgid "Medeu"
+msgstr "Медеуский"
+
+msgid "Nauryzbay"
+msgstr "Наурызбайский"
+
+msgid "Turksib"
+msgstr "Турксибский"
+
+msgid "Zhetysu"
+msgstr "Жетысуский"

@@ -3,6 +3,7 @@ from io import StringIO
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.conf import settings
 
 from apps.accounts.models import User
 from apps.engagement.models import Favorite, Notification
@@ -15,6 +16,17 @@ class SeedAndSearchTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
+
+    def test_district_labels_and_search_follow_language(self):
+        district = District.objects.get(name="Almaly")
+        for language, label in [("ru", "Алмалинский"), ("kk", "Алмалы"), ("en", "Almaly")]:
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                self.assertContains(self.client.get(reverse("home")), f'value="{district.pk}">{label}</option>')
+                for params in ({"q": label.lower()}, {"district": district.pk}):
+                    items = self.client.get(reverse("api:parkings"), params).json()["parkings"]
+                    self.assertTrue(items)
+                    self.assertEqual({item["district"] for item in items}, {label})
 
     def test_driver_map_and_photo_keys(self):
         self.client.force_login(User.objects.get(username="driver"))
