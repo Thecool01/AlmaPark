@@ -172,6 +172,4 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready: {Parking.objects.count()} parkings, {ParkingSpot.objects.count()} spots, "
             f"{OccupancySnapshot.objects.count()} history records."))
-        self.stdout.write("Demo accounts: " + ", ".join(u for u, *_ in USERS)
-                          + ("" if options["password"] or settings.DEMO_PASSWORD
-                             else " (password: almapark123, local only)"))
+        self.stdout.write("Demo accounts: " + ", ".join(u for u, *_ in USERS))

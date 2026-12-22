@@ -1,4 +1,5 @@
 from io import StringIO
+from secrets import token_urlsafe
 
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -14,7 +15,8 @@ from .services import ReportRejected, parking_counts, set_spot_status
 class SeedAndSearchTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())
+        cls.demo_password = token_urlsafe()
+        call_command("seed_demo", verbosity=0, days=1, password=cls.demo_password, stdout=StringIO())
 
     def test_driver_map_and_photo_keys(self):
         self.client.force_login(User.objects.get(username="driver"))
@@ -120,6 +122,52 @@ class SeedAndSearchTests(TestCase):
                     (reverse("parkings:report", args=[parking.spots.first().pk]), {"status": "occupied"}),
                 ]:
                     self.assertEqual(self.client.post(action, data, HTTP_ACCEPT="application/json").status_code, 403)
+
+    @override_settings(DEBUG=True, DEMO_PASSWORD="")
+    def test_seed_output_omits_credentials(self):
+        output = StringIO()
+        call_command("seed_demo", days=1, stdout=output)
+        self.assertNotIn("password", output.getvalue().lower())
+
+    def test_demo_login_access_and_logout(self):
+        for username in ("admin", "operator", "operator2", "driver", "aigerim", "nurlan", "dana"):
+            with self.subTest(username=username):
+                target = "home"
+                if username == "admin":
+                    target = "admin:index"
+                elif username in ("operator", "operator2"):
+                    target = "operator:dashboard"
+                response = self.client.post(reverse("login"), {
+                    "username": username, "password": self.demo_password,
+                })
+                self.assertRedirects(response, reverse(target))
+                self.assertEqual(self.client.get(reverse("profile")).status_code, 200)
+                if username == "admin":
+                    for model in ("accounts_user", "parkings_parking"):
+                        self.assertEqual(self.client.get(reverse(f"admin:{model}_changelist")).status_code, 200)
+                    edit = reverse("admin:accounts_user_change", args=[User.objects.get(username="driver").pk])
+                    self.assertContains(self.client.get(edit), 'name="role"')
+                else:
+                    self.assertRedirects(self.client.get("/admin/"), "/admin/login/?next=/admin/",
+                                         fetch_redirect_response=False)
+                if target == "home":
+                    self.assertEqual(self.client.get("/operator/").status_code, 403)
+                    for route in ("reservations:list", "engagement:favorites", "engagement:notifications"):
+                        self.assertEqual(self.client.get(reverse(route)).status_code, 200)
+                    parking = Parking.objects.first()
+                    review = reverse("engagement:review", args=[parking.pk])
+                    self.assertRedirects(self.client.post(review, {"rating": 4, "comment": "OK"}),
+                                         parking.get_absolute_url())
+                    self.assertTrue(parking.reviews.filter(user__username=username, rating=4).exists())
+                self.client.post(reverse("logout"))
+                self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_guest_protected_actions_require_login(self):
+        parking = Parking.objects.first()
+        for route in ("reservations:reserve", "engagement:favorite", "engagement:review"):
+            url = reverse(route, args=[parking.pk])
+            self.assertRedirects(self.client.post(url), f"{reverse('login')}?next={url}",
+                                 fetch_redirect_response=False)
 
     def test_seed_is_idempotent(self):
         call_command("seed_demo", verbosity=0, days=1, password="Local!Test8274", stdout=StringIO())

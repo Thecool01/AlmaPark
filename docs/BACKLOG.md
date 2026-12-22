@@ -48,3 +48,4 @@ Payments, real municipal integration, cameras, sensors, native apps, ML. Not req
 - [x] Five-star review picker and shared local typography across the map and Django pages.
 
 - [x] All demo roles use the redesigned map. Staff keep links to their dashboards.
+- [x] Cover authentication for all seven seeded accounts and guest restrictions. Omit credentials from seed output.
